@@ -249,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
     bk.add_argument("--also", action="append", default=[], metavar="NAME",
                     help="for frame: another model that reads each book too (each costs about one more book)")
     bk.add_argument("--judge", metavar="NAME", help="for frame: a model that brings the readings together into one")
+    bk.add_argument("--deep", action="store_true",
+                    help="for frame: send more of each card, so the uses name your real projects (costs more)")
     bk.add_argument("--allow", action="append", default=[], metavar="NAME")
     bk.add_argument("--lang", choices=["en", "ar"], default="en"); bk.add_argument("--today")
     bk.add_argument("--json", action="store_true")
@@ -1242,7 +1244,8 @@ def _books(a, dump) -> int:
             also = [book.get(n.strip()) for x in a.also for n in x.split(",") if n.strip()]
             r = books.frame_waiting(shelf, os.path.join(os.path.dirname(os.path.abspath(a.books)), "ideas"), cards, m,
                                     guard, today, a.lang, a.allow, log,
-                                    only=a.rest or None, also=also, judge=book.get(a.judge) if a.judge else None)
+                                    only=a.rest or None, also=also, judge=book.get(a.judge) if a.judge else None,
+                                    deep=a.deep)
         finally:
             log.close()
         if a.json:

@@ -916,10 +916,17 @@ readings together into one. The third keeps what both say, picks the better read
 agreements and differences under the book, where each model's own reading also stays. Each model you add costs about
 one more book. A title you framed before is framed again with the models you pick now.
 
+Tick **Deeper** to send more of each card: its problem and goal, and up to three lines each of what it has, can do,
+needs and has unfinished. Then the "use" line of each principle names the one project of yours it helps most, and
+each feature is tied to a real need or unfinished line. Your private list holds back line by line, so one private
+line drops and the rest of the card still goes. It sends more words, not a longer answer, so a book costs about twice
+as much. The page remembers the tick, and a book framed deeper says so on its page.
+
 ```
 kb books add "Algorithms to Live By"
 kb books frame --model kimi --allow kimi
 kb books frame --model kimi --also openai --judge claude --allow kimi,openai,claude
+kb books frame --model kimi --deep --allow kimi
 kb books show "Algorithms to Live By"
 ```
 

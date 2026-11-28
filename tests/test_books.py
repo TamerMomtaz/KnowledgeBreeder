@@ -60,6 +60,45 @@ def test_only_cards_that_may_leave_the_laptop_are_named_to_the_model():
     assert "Egyptian Arabic" in system and "Saturday baking class" in user and "Dar Bakery" not in user
 
 
+def test_deeper_sends_more_of_each_card_but_never_a_private_line():
+    cards = {"a": {"name": "Saturday baking class", "one_line": "A class on Saturdays",
+                   "purpose": {"problem": "people fear yeast", "my_goal": "ten students a month"},
+                   "needs": ["a second oven", "a price for Dar Bakery"], "unfinished": ["the sign-up page"],
+                   "exists": ["a recipe book"], "can_do": []},
+             "c": {"name": "Secret thing", "one_line": "#private", "needs": ["x"]}}
+    thin, _ = books.platforms(cards, Private(["Dar Bakery"]))
+    deep, held = books.platforms(cards, Private(["Dar Bakery"]), deep=True)
+    assert held == 1 and thin == [("Saturday baking class", "A class on Saturdays")]
+    line = deep[0][1]
+    assert "problem: people fear yeast" in line and "goal: ten students a month" in line
+    assert "needs: a second oven" in line and "unfinished: the sign-up page" in line and "has: a recipe book" in line
+    assert "Dar Bakery" not in line                                   # one private line drops, the rest still go
+    system, user = books.prompt("The Bread Book", deep, "en", deep=True)
+    assert "Deeper:" in system and "a second oven" in user
+    assert "Deeper:" not in books.prompt("The Bread Book", thin)[0]
+    many = {str(i): {"name": f"card {i}", "one_line": "x" * 200, "needs": ["n" * 160] * 3,
+                     "unfinished": ["u" * 160] * 3} for i in range(100)}
+    big, _ = books.platforms(many, Private(), deep=True)
+    assert len(big) == 100 and sum(len(n) + len(x) + 4 for n, x in big) <= books.DEEP_TOTAL + 100 * 200
+
+
+def test_framing_deeper_marks_the_frame_and_the_page_sends_it(tmp_path, monkeypatch):
+    shelf = books.Shelf(tmp_path / "books")
+    shelf.add(["The Bread Book"], TODAY)
+    sent = []
+
+    def fake(m, system, user, allow=(), sending=""):
+        sent.append((system, sending))
+        return REPLY, models.Answer(text="{}", worker=m.name, model=m.model, host="x", where="outside", ms=5,
+                                    tokens_in=1000, tokens_out=500, cost=0.014, chars_sent=len(user))
+    monkeypatch.setattr(books.models, "ask_json", fake)
+    m = config.Model("kimi", "openai", "https://api.moonshot.ai/v1", "kimi-k3.1-pro", key_env="MOONSHOT_API_KEY")
+    books.frame_waiting(shelf, tmp_path / "ideas", _pic().cards, m, Private(), TODAY, allow=["kimi"], deep=True)
+    assert "Deeper:" in sent[0][0] and "needs and unfinished" in sent[0][1]
+    assert shelf.read()["the-bread-book"]["deep"] is True and shelf.frame("the-bread-book")["deep"] is True
+    assert "deeper (it saw more of each card)" in (tmp_path / "books" / "the-bread-book.md").read_text()
+
+
 def test_framing_a_book_keeps_the_frame_and_puts_its_lines_in_your_ideas(tmp_path, monkeypatch):
     shelf = books.Shelf(tmp_path / "books")
     assert shelf.add(["The Bread Book", "The Bread Book", "Unknown Book"], TODAY) == ["The Bread Book", "Unknown Book"]
@@ -203,6 +242,10 @@ def test_the_page_sends_the_picked_models_and_frames_a_book_again(tmp_path):
         argv = seen[-1]
         assert argv[argv.index("--model") + 1] == "kimi" and argv[argv.index("--also") + 1] == "local"
         assert argv[argv.index("--judge") + 1] == "claude" and argv[argv.index("--allow") + 1] == "kimi,claude"
+        assert "--deep" not in argv and 'id="book-deep"' in box
+        kb.shelf.set("the-bread-book", status="framed")
+        ask(kb, "POST", "/api/books", {"titles": "The Bread Book", "lang": "en", "models": ["kimi"], "deep": True})
+        assert kb.jobs.wait() and "--deep" in seen[-1]
         kb.shelf.set("the-bread-book", status="framed")
         code, _, out = ask(kb, "POST", "/api/books", {"titles": "The Bread Book", "lang": "en", "models": ["openai"]})
         assert code == 200 and kb.jobs.wait() and "--also" not in seen[-1]      # framed before: framed again
