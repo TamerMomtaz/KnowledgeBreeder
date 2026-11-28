@@ -10,8 +10,10 @@ model knows about the book. Everything it writes is marked as the model's readin
 does not know a book, and you tick what rings true in Your ideas. A feature can only name a platform that is one of
 your cards; any other name is dropped and counted.
 
-What goes to the model: the title, and the name and first line of each card that is not private. Your private list
-and the #private mark hold back the same lines as for advice. One book is one question; its cost goes into the run
+What goes to the model: the title, and the name and first line of each card that is not private. Deeper sends more
+of each card too (its problem and goal, and a few lines of what it has, needs and has unfinished), so the uses and
+features name your real projects; it costs more per book. Your private list and the #private mark hold back the same
+lines as for advice, line by line. One book is one question; its cost goes into the run
 log like advice, under the same daily cap on the page.
 
 Files, in work/books/:
@@ -35,6 +37,9 @@ from . import ideas
 from . import private as _private
 
 MAX_A_RUN = 5                         # books framed by one press; the rest wait for the next
+DEEP_EACH = 700                       # deeper: at most this many characters of one card
+DEEP_TOTAL = 40_000                   # and of all cards together, about 10,000 tokens a question
+DEEP_LISTS = (("needs", "needs"), ("unfinished", "unfinished"), ("exists", "has"), ("can_do", "can do"))
 STATES = ("waiting", "framed", "failed")
 LANGUAGES = {"en": "English", "ar": "Egyptian Arabic"}
 
@@ -125,15 +130,42 @@ class Shelf:
             return None
 
 
-def platforms(cards: dict[str, dict], guard: _private.Private) -> tuple[list[tuple[str, str]], int]:
-    """(name, first line) of each card that may leave this laptop, and how many were held back."""
+def _ok(guard: _private.Private, text: str) -> bool:
+    return not guard.holds(text) and not _private.marked(text)
+
+
+def _more(c: dict, guard: _private.Private) -> str:
+    """Deeper: the card's problem and goal and a few lines of what it has, needs and has unfinished, each line
+    checked against your private list on its own, so one private line drops out and the rest still go."""
+    pur = c.get("purpose") if isinstance(c.get("purpose"), dict) else {}
+    bits = [f"{k.replace('my_', '')}: {_s(pur.get(k), 200)}" for k in ("problem", "my_goal")
+            if _s(pur.get(k)) and _ok(guard, str(pur.get(k)))]
+    for key, label in DEEP_LISTS:
+        got = [_s(x, 160) for x in (c.get(key) or []) if _s(x) and _ok(guard, str(x))][:3]
+        if got:
+            bits.append(f"{label}: " + "; ".join(got))
+    return " | ".join(bits)
+
+
+def platforms(cards: dict[str, dict], guard: _private.Private, deep: bool = False) -> tuple[list[tuple[str, str]], int]:
+    """(name, what it is) of each card that may leave this laptop, and how many were held back. What it is: the
+    first line, or with deep, more of the card (kept under DEEP_EACH, and all cards under DEEP_TOTAL)."""
     keep, held = [], 0
     for c in cards.values():
         name, line = c.get("name") or "", c.get("one_line") or ""
-        if not name or guard.holds(f"{name} {line}") or _private.marked(f"{name} {line}"):
+        if not name or not _ok(guard, f"{name} {line}"):
             held += 1
             continue
-        keep.append((name, " ".join(line.split())[:200]))
+        line = " ".join(line.split())[:200]
+        if deep:
+            more = _more(c, guard)
+            line = f"{line} | {more}" if line and more else (line or more)
+        keep.append((name, line))
+    if deep:
+        each = DEEP_EACH
+        while each > 200 and sum(len(n) + len(x[:each]) + 4 for n, x in keep) > DEEP_TOTAL:
+            each -= 50                  # many cards: each one gives a little less, so all of them still go
+        keep = [(n, x[:each]) for n, x in keep]
     return keep, held
 
 
@@ -151,10 +183,17 @@ Reply with one JSON object, no words outside it, in the same shape as the readin
 Write every value in %(language)s. Copy platform names in "features" exactly as listed; never add one that is not
 listed. Write one new song that carries the merged framework."""
 
+DEEPER = """
+
+Deeper: each platform below comes with more of what it is: its problem and goal, and what it has, needs and has
+unfinished. Use that. In each framework item's "use", name the one platform of the person's it helps most, copied
+exactly as listed, and say what in that platform it would change. Tie each feature to a real need or unfinished line
+of its platform, and say which one in "why". Do not invent needs the lines do not show."""
+
 
 def merge_prompt(title: str, readings: dict[str, dict], plats: list[tuple[str, str]],
-                 lang: str = "en") -> tuple[str, str]:
-    system = MERGE % {"language": LANGUAGES.get(lang, "English")}
+                 lang: str = "en", deep: bool = False) -> tuple[str, str]:
+    system = MERGE % {"language": LANGUAGES.get(lang, "English")} + (DEEPER if deep else "")
     listed = "\n".join(f"- {n}: {line}" if line else f"- {n}" for n, line in plats) or "- (none yet)"
     keep = ("known", "author", "framework", "platform", "features", "song", "unsure")
     shown = "\n\n".join(f"Reading {i} (by {who}):\n" + json.dumps({k: f.get(k) for k in keep}, ensure_ascii=False)
@@ -162,8 +201,8 @@ def merge_prompt(title: str, readings: dict[str, dict], plats: list[tuple[str, s
     return system, f"The book: {title}\n\nThe person's platforms (name: what it is):\n{listed}\n\n{shown}"
 
 
-def prompt(title: str, plats: list[tuple[str, str]], lang: str = "en") -> tuple[str, str]:
-    system = SYSTEM % {"language": LANGUAGES.get(lang, "English")}
+def prompt(title: str, plats: list[tuple[str, str]], lang: str = "en", deep: bool = False) -> tuple[str, str]:
+    system = SYSTEM % {"language": LANGUAGES.get(lang, "English")} + (DEEPER if deep else "")
     listed = "\n".join(f"- {n}: {line}" if line else f"- {n}" for n, line in plats) or "- (none yet)"
     return system, f"The book: {title}\n\nThe person's platforms (name: what it is):\n{listed}"
 
@@ -205,13 +244,18 @@ def check(raw: Any, plats: list[tuple[str, str]]) -> dict:
     return out
 
 
+def _sending(n: int, deep: bool) -> str:
+    return (f"the name, purpose and a few needs and unfinished lines of {n} cards" if deep
+            else f"the name and first line of {n} cards")
+
+
 def merge_one(title: str, readings: dict[str, dict], judge: models.Model, plats: list[tuple[str, str]],
-              lang: str = "en", allow=()) -> tuple[dict, models.Answer]:
+              lang: str = "en", allow=(), deep: bool = False) -> tuple[dict, models.Answer]:
     """The judge brings two (or more) readings together. The result is checked like any reading."""
-    system, user = merge_prompt(title, readings, plats, lang)
+    system, user = merge_prompt(title, readings, plats, lang, deep)
     raw, answer = models.ask_json(judge, system, user, allow=allow,
-                                  sending=f"the title of one book, {len(readings)} models' readings of it, and the "
-                                          f"name and first line of {len(plats)} cards")
+                                  sending=f"the title of one book, {len(readings)} models' readings of it, and "
+                                          + _sending(len(plats), deep))
     f = check(raw, plats)
     f["agree"] = [_s(x, 240) for x in (raw.get("agree") or [] if isinstance(raw, dict) else []) if _s(x)][:6]
     f["differ"] = [_s(x, 240) for x in (raw.get("differ") or [] if isinstance(raw, dict) else []) if _s(x)][:6]
@@ -221,7 +265,8 @@ def merge_one(title: str, readings: dict[str, dict], judge: models.Model, plats:
 def md(title: str, f: dict, worker: str, day: str) -> str:
     """The frame as a page. Its headings are the ones Your ideas reads: principles, platform idea, feature ideas."""
     by = f" by {f['author']}" if f.get("author") else ""
-    L = [f"# BOOK: {title}", "", f"framed: {day}, by the frame-outer with {worker}{by}",
+    deeper = ", deeper (it saw more of each card)" if f.get("deep") else ""
+    L = [f"# BOOK: {title}", "", f"framed: {day}, by the frame-outer with {worker}{by}{deeper}",
          "what this is: the model's reading of the book from what it knows, not your clips. Tick what rings true.", ""]
     if not f["known"]:
         L += ["The model said it does not know this book well enough to frame it, so nothing was made up.", ""]
@@ -248,10 +293,10 @@ def md(title: str, f: dict, worker: str, day: str) -> str:
 
 
 def frame_one(title: str, m: models.Model, plats: list[tuple[str, str]], lang: str = "en",
-              allow: tuple[str, ...] | list[str] = ()) -> tuple[dict, models.Answer]:
-    system, user = prompt(title, plats, lang)
+              allow: tuple[str, ...] | list[str] = (), deep: bool = False) -> tuple[dict, models.Answer]:
+    system, user = prompt(title, plats, lang, deep)
     raw, answer = models.ask_json(m, system, user, allow=allow,
-                                  sending=f"the title of one book and the name and first line of {len(plats)} cards")
+                                  sending="the title of one book and " + _sending(len(plats), deep))
     return check(raw, plats), answer
 
 
@@ -264,10 +309,11 @@ def who_framed(names: list[str], judge: str | None) -> str:
 def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m: models.Model,
                   guard: _private.Private, today: date, lang: str = "en", allow=(), log=None,
                   only: list[str] | None = None, limit: int = MAX_A_RUN, also: list[models.Model] | tuple = (),
-                  judge: models.Model | None = None) -> dict:
+                  judge: models.Model | None = None, deep: bool = False) -> dict:
     """Frame the books that wait (or the ones named), up to limit. Each result is on the shelf and in Your ideas.
-    With also, more models read each book too; with a judge, the judge brings their readings together into one."""
-    plats, held = platforms(cards, guard)
+    With also, more models read each book too; with a judge, the judge brings their readings together into one.
+    With deep, the models see more of each card, so the uses and features name your real projects."""
+    plats, held = platforms(cards, guard, deep)
     todo = [(k, v) for k, v in shelf.waiting() if not only or v["title"] in only][:limit]
     readers = [m, *[x for x in also if x.name != m.name]]
     judge = judge if judge is not None and len(readers) > 1 else None
@@ -280,7 +326,7 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
         costs, errors, model_ids = 0.0, [], []
         for r in readers:
             try:
-                f1, a1 = frame_one(title, r, plats, lang, allow)
+                f1, a1 = frame_one(title, r, plats, lang, allow, deep)
             except (models.ModelError, models.Refused) as e:
                 errors.append(f"{r.name}: {str(e)[:200]}")
                 if run:
@@ -302,7 +348,7 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
         f, by = next(iter(known.values() or readings.values())), next(iter(known or readings))
         if judge and len(known) > 1:
             try:
-                f, aj = merge_one(title, known, judge, plats, lang, allow)
+                f, aj = merge_one(title, known, judge, plats, lang, allow, deep)
                 costs += aj.cost or 0.0
                 by = who_framed(list(known), judge.name)
                 if run:
@@ -313,6 +359,8 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
         f = dict(f)
         f.update(title=title, worker=by, model=", ".join(x for x in model_ids if x), framed=today.isoformat(),
                  cost=round(costs, 6), at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        if deep:
+            f["deep"] = True
         if len(readings) > 1:
             f["readings"] = readings
         if errors:
@@ -323,7 +371,7 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
         (shelf.folder / f"{key}.md").write_text(page, encoding="utf-8")
         kept = ideas.keep_file(ideas_dir, f"book-{key}.md", page)
         shelf.set(key, status="framed", framed=today.isoformat(), worker=by, known=f["known"],
-                  ideas=kept["rows"], error=None)
+                  ideas=kept["rows"], error=None, deep=deep)
         done.append({"title": title, "status": "framed", "known": f["known"], "ideas": kept["rows"],
                      "features": len(f["features"]), "dropped": f["dropped_features"], "cost": round(costs, 6),
                      "by": by, **({"errors": errors} if errors else {})})

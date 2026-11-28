@@ -212,6 +212,8 @@ LABELS = {
                       "It works from what the model knows of the book, not your clips; tick what rings true in Your ideas.",
         "books_ph": "Book titles, one a line", "b_frame": "Frame them out",
         "bk_with": "Frame with", "bk_and": "and", "bk_judge": "then bring both together with", "bk_none": "no one",
+        "bk_deep": "Deeper: send more of each card, so the uses name your own projects. It sends more words, "
+                   "not a longer answer, so a book costs about twice as much.",
         "bk_pick_note": "One model is the cheapest. Each model you add costs about one more book. A title you framed "
                         "before is framed again with the models you pick.",
         "bk_compare": "How the readings compare", "bk_agree": "Both say", "bk_differ": "They differ",
@@ -406,6 +408,8 @@ LABELS = {
                       "علّم ما يبدو لك صحيحًا في «أفكارك».",
         "books_ph": "عناوين الكتب، عنوان في كل سطر", "b_frame": "استخرج أطرها",
         "bk_with": "استخرج بـ", "bk_and": "و", "bk_judge": "ثم اجمع القراءتين بـ", "bk_none": "لا أحد",
+        "bk_deep": "أعمق: أرسل المزيد من كل بطاقة، لتذكر الاستخدامات مشروعاتك أنت. يرسل كلامًا أكثر "
+                   "لا إجابة أطول، فيكلّف الكتاب نحو الضعف.",
         "bk_pick_note": "نموذج واحد هو الأرخص. كل نموذج تضيفه يكلّف تقريبًا كتابًا آخر. العنوان الذي استُخرج من قبل "
                         "يُستخرج من جديد بالنماذج التي تختارها.",
         "bk_compare": "كيف تقارن القراءتان", "bk_agree": "تتفقان على", "bk_differ": "تختلفان في",
@@ -555,7 +559,7 @@ button:disabled{opacity:.6;cursor:default}
 .pending li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding:4px 0}
 .pending span{overflow-wrap:anywhere}
 .pending .btn{min-height:40px;min-width:44px;padding:0 12px;font-size:1.1rem}
-.books textarea{min-height:4.5em}.book-picks{flex-wrap:wrap;gap:8px 14px}.book-picks label{display:inline-flex;gap:6px;align-items:center}.book-picks select{font:inherit;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px}.book-list details>summary{cursor:pointer;list-style:none}.book-list h4{margin:10px 0 4px}.song{white-space:pre-wrap;font:inherit;background:var(--card);border-inline-start:3px solid var(--line);padding:8px 10px;margin:4px 0}
+.books textarea{min-height:4.5em}.book-deep{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.book-picks{flex-wrap:wrap;gap:8px 14px}.book-picks label{display:inline-flex;gap:6px;align-items:center}.book-picks select{font:inherit;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px}.book-list details>summary{cursor:pointer;list-style:none}.book-list h4{margin:10px 0 4px}.song{white-space:pre-wrap;font:inherit;background:var(--card);border-inline-start:3px solid var(--line);padding:8px 10px;margin:4px 0}
 .inbox{list-style:none;margin:14px 0 0;padding:0}
 .inbox li{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:10px;row-gap:2px;border-top:1px solid var(--line);padding:10px 2px}
 .kind{grid-row:1/span 4;font-weight:700}
@@ -699,6 +703,11 @@ if (bgo){
   var bsay = document.getElementById("book-say"), btitles = document.getElementById("book-titles"),
       bbox = document.getElementById("books");
   var bshow = function(j){ bsay.textContent = j.say || ""; bsay.className = j.cls || ""; };
+  var bdeep = document.getElementById("book-deep");
+  if (bdeep){                     // the page remembers whether you framed deeper last time
+    try { bdeep.checked = localStorage.getItem("kb-book-deep") === "1"; } catch (x) {}
+    bdeep.addEventListener("change", function(){ try { localStorage.setItem("kb-book-deep", bdeep.checked ? "1" : "0"); } catch (x) {} });
+  }
   var bpoll = function(){
     fetch("/api/job?lang=" + L.lang).then(function(r){ return r.json(); }).then(function(j){
       bshow(j);
@@ -710,7 +719,8 @@ if (bgo){
     var pick = function(i){ var e = document.getElementById(i); return e ? e.value : ""; };
     var ms = [pick("book-m1"), pick("book-m2")].filter(function(x){ return x; });
     fetch("/api/books", {method: "POST", headers: {"Content-Type": "application/json", "X-KB": "1"},
-                         body: JSON.stringify({titles: btitles.value, lang: L.lang, models: ms, judge: pick("book-judge")})})
+                         body: JSON.stringify({titles: btitles.value, lang: L.lang, models: ms, judge: pick("book-judge"),
+                                               deep: !!(bdeep && bdeep.checked)})})
       .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.say || j.error || String(r.status)); return j; }); })
       .then(function(j){ bshow(j); btitles.value = ""; if (j.status === "running") bpoll(); else again("#books"); })
       .catch(function(e){ bshow({say: e.message, cls: "err"}); bgo.disabled = false; });
@@ -1429,7 +1439,9 @@ def books_box(lang: str, shelf: books.Shelf, who: list[str], problem: str | None
            f'{f" ({len(rows)})" if rows else ""}</h2><p class="soft small">{_e(_t(lang, "books_note"))}</p>'
            f'<textarea id="book-titles" dir="auto" rows="3" placeholder="{_e(_t(lang, "books_ph"))}" '
            f'aria-label="{_e(_t(lang, "books_ph"))}"></textarea>'
-           + book_picks(lang, offer or [], who[0] if who else None) +
+           + book_picks(lang, offer or [], who[0] if who else None)
+           + (f'<label class="book-deep small"><input type="checkbox" id="book-deep"> {_e(_t(lang, "bk_deep"))}</label>'
+              if who else "") +
            f'<div class="row"><button type="button" id="book-go"{"" if who else " disabled"}>{_e(_t(lang, "b_frame"))}</button>'
            f'<span id="book-say" role="status" class="soft small"{tpl}>{_e(say)}</span></div>']
     if not rows:
@@ -1952,6 +1964,7 @@ class Kb:
             return None
         day = ["--today", self.today.isoformat()] if self.today else []
         more = [x for n in who[1:] for x in ("--also", n)] + (["--judge", judge] if judge else [])
+        more += ["--deep"] if picks and picks.get("deep") else []
         argv = actions.cli("books", "frame", "--books", self.shelf.folder, "--file", self.picture, "--models-file",
                            self.models, "--runlog", self.runlog, "--private", self.private, "--model", who[0],
                            *more, "--lang", lang, "--json", *(["--allow", ",".join(allow)] if allow else []), *day)
@@ -2473,7 +2486,8 @@ class Handler(BaseHTTPRequestHandler):
         lang = body.get("lang") if body.get("lang") in LABELS else self.kb.lang
         titles = [t for t in (" ".join(x.split()) for x in str(body.get("titles") or "").splitlines()) if t][:30]
         picks = {"models": [x for x in body.get("models") or [] if isinstance(x, str)][:2],
-                 "judge": body.get("judge") if isinstance(body.get("judge"), str) else None}
+                 "judge": body.get("judge") if isinstance(body.get("judge"), str) else None,
+                 "deep": body.get("deep") is True}
         try:
             self.kb.frame_picks(picks)
         except KeyError as e:
