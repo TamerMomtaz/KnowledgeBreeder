@@ -231,6 +231,15 @@ kb thoughts marry --model local
 kb thoughts city --out work/thoughts/city.html --lang ar
 ```
 
+You don't need the terminal for any of this. **Your map** on the kb serve page shows the numbers and has these parts:
+
+- a question box: **Find** is free and uses no model; **Ask** sends it to the model the frame-outer uses
+- the new ideas waiting for your yes, each with its two parents, and **Yes, keep it** or **No**
+- **Make new ideas**
+- **Open the city**, at `/city`
+
+While kb is reading your inbox into the map, keeping or dropping an idea waits a minute, so neither change is lost.
+
 - **A thought** is one idea in one sentence, kept with where it came from: the card and its heading, the book, or the
   inbox item and the lines the model read it from.
 - **Its kind** is what it is in the city. **Infrastructure** is a principle other ideas stand on, drawn as a wide
