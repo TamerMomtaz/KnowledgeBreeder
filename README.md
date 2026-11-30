@@ -233,7 +233,7 @@ kb thoughts city --out work/thoughts/city.html --lang ar
 
 You don't need the terminal for any of this. **Your map** on the kb serve page shows the numbers and has these parts:
 
-- a question box: **Find** is free and uses no model; **Ask** sends it to the model the frame-outer uses
+- a question box: **Find** is free and uses no model; **Ask a model** sends it to the model the frame-outer uses
 - the new ideas waiting for your yes, each with its two parents, and **Yes, keep it** or **No**
 - **Make new ideas**
 - **Open the city**, at `/city`

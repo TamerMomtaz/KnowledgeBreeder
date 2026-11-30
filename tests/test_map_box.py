@@ -49,7 +49,7 @@ def test_the_map_box_shows_the_numbers_and_finds_without_a_model(tmp_path):
         page = ask(kb, "GET", "/")[2]
         box = page[page.index('id="map"'):page.index("</section>", page.index('id="map"'))]
         assert "2 thoughts in 2 subjects, 1 joins" in box and 'href="/city?lang=en"' in box
-        assert "Film one short video a week" in box and "Ask kimi" in box and 'data-do="approve"' in box
+        assert "Film one short video a week" in box and "Ask a model" in box and "Ask sends it to kimi." in box and 'data-do="approve"' in box
         code, _, out = ask(kb, "POST", "/api/map", {"do": "find", "q": "students for the class", "lang": "en"})
         assert code == 200 and "Short videos bring students" in json.loads(out)["html"]
         assert ask(kb, "POST", "/api/map", {"do": "find", "q": " ", "lang": "en"})[0] == 400

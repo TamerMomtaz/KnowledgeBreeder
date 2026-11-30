@@ -105,6 +105,22 @@ TEXT = {
                             ("i_later", "Moves it out of the way for now."),
                             ("i_done", "You applied it. It counts in Done in 30 days.")],
             },
+            "map": {
+                "what": "Layer 3: everything kb has read (your cards, framed books and inbox) as one map of thoughts, "
+                        "joined where they need, cause or help each other.",
+                "how": "Ask it a question. Find shows the nearest thoughts for free. Ask has a model answer from them, "
+                       "each sentence with where it comes from, plus what the map is missing. New ideas are two of your "
+                       "thoughts joined into a third. None stands on the map until you say yes.",
+                "buttons": [("map_find", "Shows the thoughts nearest your question, with their sources. No model, "
+                                         "nothing leaves the laptop."),
+                            ("map_ask", "A model answers from your thoughts only. Private lines stay home."),
+                            ("map_yes", "The new idea joins your map, among the married thoughts."),
+                            ("map_no", "Drops it. It is not offered again."),
+                            ("map_marry", "A model joins up to three pairs of your thoughts into new ideas for you "
+                                          "to judge."),
+                            ("map_city", "The whole map drawn as a city: a district per subject, a building per "
+                                         "thought.")],
+            },
             "books": {
                 "what": "The frame-outer, kb's agent for books. A title becomes four things: the book's framework (its "
                         "principles), a platform of its own, features for the platforms on your cards, and a song "
@@ -223,6 +239,19 @@ TEXT = {
                 "buttons": [("i_useful", "يحفظ السطر تحت «مفيد» ليعيده kb إليك."),
                             ("i_later", "يبعده عن الطريق الآن."),
                             ("i_done", "طبّقته. يُحسب في «تم في 30 يومًا».")],
+            },
+            "map": {
+                "what": "الطبقة الثالثة: كل ما قرأه kb (بطاقاتك والكتب المستخرجة وصندوقك) في خريطة أفكار واحدة، "
+                        "مربوطة حيث تحتاج إحداها الأخرى أو تسببها أو تساعدها.",
+                "how": "اسألها سؤالًا. «ابحث» يعرض أقرب الأفكار مجانًا. «اسأل» يجعل نموذجًا يجيب منها، كل جملة مع "
+                       "مصدرها، ومعها ما ينقص الخريطة. الأفكار الجديدة فكرتان من أفكارك ضُمّتا في ثالثة، ولا تقف أي "
+                       "منها على الخريطة حتى تقول نعم.",
+                "buttons": [("map_find", "يعرض أقرب الأفكار إلى سؤالك مع مصادرها. بلا نموذج، ولا يخرج شيء من الحاسوب."),
+                            ("map_ask", "نموذج يجيب من أفكارك فقط. الأسطر الخاصة تبقى في البيت."),
+                            ("map_yes", "تنضم الفكرة الجديدة إلى خريطتك، بين الأفكار المتزوجة."),
+                            ("map_no", "يُسقطها. لن تُعرض مرة أخرى."),
+                            ("map_marry", "نموذج يضمّ حتى ثلاثة أزواج من أفكارك في أفكار جديدة لتحكم عليها."),
+                            ("map_city", "الخريطة كلها مرسومة كمدينة: حيّ لكل موضوع، ومبنى لكل فكرة.")],
             },
             "books": {
                 "what": "مُستخرِج الإطار، وكيل kb للكتب. العنوان يصير أربعة أشياء: إطار الكتاب (مبادئه)، ومنصة خاصة "

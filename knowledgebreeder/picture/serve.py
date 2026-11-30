@@ -213,7 +213,7 @@ LABELS = {
         "map_num": "{t} thoughts in {s} subjects, {l} joins. New ideas you kept: {m}.",
         "map_waits": "{n} inbox items wait to be read into it.",
         "map_ask_ph": "Ask your map, for example: what could help the baking class find students?",
-        "map_find": "Find (free, no model)", "map_ask": "Ask {who}", "map_city": "Open the city",
+        "map_find": "Find (free, no model)", "map_ask": "Ask a model", "map_who": "Ask sends it to {who}.", "map_city": "Open the city",
         "map_no_model": "No model can be asked now: {e}",
         "map_wed_h": "New ideas waiting for your yes ({n})",
         "map_wed_none": "No new idea waits for you. Make new ideas, and {who} joins pairs of your thoughts into new "
@@ -436,7 +436,7 @@ LABELS = {
         "map_num": "{t} فكرة في {s} موضوعًا، و{l} رابطًا. أفكار جديدة احتفظت بها: {m}.",
         "map_waits": "{n} من عناصر صندوقك تنتظر أن تُقرأ إليها.",
         "map_ask_ph": "اسأل خريطتك، مثلًا: ما الذي قد يساعد حصة الخَبز في إيجاد طلاب؟",
-        "map_find": "ابحث (مجانًا، بلا نموذج)", "map_ask": "اسأل {who}", "map_city": "افتح المدينة",
+        "map_find": "ابحث (مجانًا، بلا نموذج)", "map_ask": "اسأل نموذجًا", "map_who": "«اسأل» يرسله إلى {who}.", "map_city": "افتح المدينة",
         "map_no_model": "لا يمكن سؤال أي نموذج الآن: {e}",
         "map_wed_h": "أفكار جديدة تنتظر موافقتك ({n})",
         "map_wed_none": "لا فكرة جديدة تنتظرك. اصنع أفكارًا جديدة، ويضمّ {who} أزواجًا من أفكارك في أفكار جديدة "
@@ -1577,13 +1577,13 @@ def map_box(lang: str, m, who: str | None, problem: str | None, busy: str | None
     waits = len(tk_read.waiting(m))
     if waits:
         out.append(f'<p class="soft small">{_e(_t(lang, "map_waits", n=waits))}</p>')
-    ask = _t(lang, "map_ask", who=who) if who else ""
     out.append(f'<textarea id="map-q" dir="auto" rows="2" maxlength="600" placeholder="{_e(_t(lang, "map_ask_ph"))}" '
                f'aria-label="{_e(_t(lang, "map_ask_ph"))}"></textarea>'
                f'<div class="row"><button type="button" id="map-find">{_e(_t(lang, "map_find"))}</button>'
-               + (f'<button type="button" id="map-ask">{_e(ask)}</button>' if who else "")
+               + (f'<button type="button" id="map-ask">{_e(_t(lang, "map_ask"))}</button>' if who else "")
                + f'<span id="map-say" role="status" class="soft small">'
-               f'{"" if who else _e(_t(lang, "map_no_model", e=problem or "?"))}</span></div><div id="map-out"></div>')
+               f'{_e(_t(lang, "map_who", who=who)) if who else _e(_t(lang, "map_no_model", e=problem or "?"))}</span></div>'
+               '<div id="map-out"></div>')
     g = tk.gaps(m)
     wed = g["marriages"]
     out.append(f'<h3>{_e(_t(lang, "map_wed_h", n=len(wed)))}</h3>')
