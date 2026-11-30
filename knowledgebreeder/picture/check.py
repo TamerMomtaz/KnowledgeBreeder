@@ -147,7 +147,35 @@ def ticks(runs: list[dict]) -> dict:
             "enough": enough}
 
 
-def check(pic: Picture, runs: list[dict] | None = None, today: date | None = None) -> dict:
+def _key(name) -> str:
+    return " ".join(str(name or "").lower().split())
+
+
+def thought_ticks(pic: Picture, rows: list[dict], marks: dict[str, dict]) -> dict:
+    """Your answers in Your ideas (useful, not now, done), split by where each row comes from: a ready card, a thin
+    or weak card, or something that is not a card (a book, a journey file). Useful counts useful and done."""
+    level = {}
+    for cid, r in cards(pic).items():
+        c = pic.cards[cid]
+        al = c.get("aliases") or []
+        for n in [c.get("name"), *(al if isinstance(al, list) else str(al).split(";"))]:
+            if _key(n):
+                level[_key(n)] = r["level"]
+    sides = {"ready": [0, 0], "thin": [0, 0], "other": [0, 0]}
+    for row in rows:
+        m = marks.get(row["id"])
+        if not m:
+            continue
+        lv = level.get(_key(row.get("project")))
+        side = sides["ready" if lv == "ready" else "thin" if lv in ("thin", "weak") else "other"]
+        side[0] += m.get("state") in ("useful", "done")
+        side[1] += 1
+    return {k: {"useful": u, "answered": a} for k, (u, a) in sides.items()}
+
+
+def check(pic: Picture, runs: list[dict] | None = None, today: date | None = None,
+          thoughts: dict | None = None) -> dict:
+    """thoughts, when given, is {"rows": the Your ideas rows, "marks": your answers to them}."""
     r = cards(pic)
     n = len(r)
     when = [x["name"] for cid, x in r.items() if not pic.cards[cid].get("last_date")]
@@ -168,6 +196,7 @@ def check(pic: Picture, runs: list[dict] | None = None, today: date | None = Non
                      "no_card": [x["name"] for x in g["named_without_card"]], "areas": areas(pic)},
         "owner": {"named": [x["name"] for x in r.values() if x["owner"]]},
         "by_card": r, "ticks": ticks(runs or []),
+        "thought_ticks": thought_ticks(pic, thoughts["rows"], thoughts["marks"]) if thoughts else None,
     }
 
 
@@ -216,4 +245,29 @@ def check_md(c: dict) -> str:
                  f"{'s' if t['runs'] != 1 else ''}.")
         if not t["enough"]:
             L.append(f"That is too few to read anything into: kb waits for {MIN_PIECES} rated pieces on each side.")
+    tt = c.get("thought_ticks")
+    if tt is not None:
+        n = sum(x["answered"] for x in tt.values())
+        L += ["", "## Your ideas you answered", ""]
+        if not n:
+            L.append("You have not answered any row in Your ideas yet. Useful, Not now and Done all count here.")
+        else:
+            def one(x):
+                return f"{x['useful']} of {x['answered']} useful" if x["answered"] else "none answered"
+            L.append(f"You answered {n} rows. From ready cards: {one(tt['ready'])}. From thin or weak cards: "
+                     f"{one(tt['thin'])}. From books and other files: {one(tt['other'])}.")
+            if tt["thin"]["answered"] < MIN_PIECES:
+                L.append(f"Thin and weak cards have fewer than {MIN_PIECES} answered rows, so kb cannot yet say "
+                         "whether a weak card gives worse ideas. With almost every card ready, that is good news.")
+            elif tt["ready"]["answered"] >= MIN_PIECES:
+                a, b = (tt[k]["useful"] / tt[k]["answered"] for k in ("thin", "ready"))
+                pa, pb = f"{round(100 * a)}%", f"{round(100 * b)}%"
+                if a < b - 0.1:
+                    L.append(f"Rows from thin or weak cards are less useful ({pa}) than rows from ready cards ({pb}). "
+                             "Filling those cards in is worth it.")
+                elif a > b + 0.1:
+                    L.append(f"Rows from thin or weak cards are more useful ({pa}) than rows from ready cards ({pb}), "
+                             "so a thin card is not holding your ideas back.")
+                else:
+                    L.append(f"Rows from thin or weak cards are about as useful ({pa}) as rows from ready cards ({pb}).")
     return "\n".join(L)
