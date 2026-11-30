@@ -206,6 +206,33 @@ LABELS = {
         "i_k_check": "check", "i_k_lesson": "lesson", "i_k_idea": "idea", "i_k_principle": "book",
         "i_k_weak": "weak spot", "i_k_part": "part to reuse", "i_k_strength": "strength",
         "ideas_kept": "Kept {n} ideas from {name}.",
+        "map_h": "Your map",
+        "map_note": "Everything kb has read (your cards, books and inbox) as one map of thoughts. Ask it a question, "
+                    "say yes or no to new ideas it made by joining two of yours, or walk it as a city.",
+        "map_empty": "The map holds no thought yet. It fills as kb reads your cards, books and inbox.",
+        "map_num": "{t} thoughts in {s} subjects, {l} joins. New ideas you kept: {m}.",
+        "map_waits": "{n} inbox items wait to be read into it.",
+        "map_ask_ph": "Ask your map, for example: what could help the baking class find students?",
+        "map_find": "Find (free, no model)", "map_ask": "Ask a model", "map_who": "Ask sends it to {who}.", "map_city": "Open the city",
+        "map_no_model": "No model can be asked now: {e}",
+        "map_wed_h": "New ideas waiting for your yes ({n})",
+        "map_wed_none": "No new idea waits for you. Make new ideas, and {who} joins pairs of your thoughts into new "
+                        "ones for you to judge.",
+        "map_marry": "Make new ideas", "map_from": "from", "map_and": "and", "map_why": "why",
+        "map_check": "check", "map_yes": "Yes, keep it", "map_no": "No",
+        "map_busy": "kb is reading your inbox into the map right now. Try again in a minute.",
+        "map_kept": "Kept. It stands on your map now.", "map_dropped": "Dropped. It will not be offered again.",
+        "map_found_none": "Nothing on your map is near that question.",
+        "map_missing": "Words your map does not hold: {w}",
+        "map_ans_none": "No sentence passed the check, so there is no answer to show.",
+        "map_ans_dropped": "Not shown: {n} sentences that cited nothing kb sent.",
+        "map_gaps": "What the map is missing", "map_src": "From", "map_q_none": "Write a question first.",
+        "map_needs": "Needs nothing on the map helps yet", "map_contra": "Thoughts that contradict each other",
+        "j_map_ask": "{who} is answering from your map.",
+        "j_map_marry": "{who} is making new ideas from pairs of your thoughts.",
+        "j_map_ask_done": "Answered. The answer is under the question.",
+        "j_map_marry_done": "{n} new ideas wait for your yes.",
+        "j_map_marry_none": "No new idea this time: the pairs it was given did not make one.",
         "books_h": "Your books",
         "books_note": "The frame-outer, kb's agent for books. Give it a title: it gives back the book's framework, a "
                       "platform of its own, features for the platforms on your cards, and a song to remember it by. "
@@ -402,6 +429,33 @@ LABELS = {
         "i_k_check": "فحص", "i_k_lesson": "درس", "i_k_idea": "فكرة", "i_k_principle": "كتاب",
         "i_k_weak": "نقطة ضعف", "i_k_part": "جزء يُعاد استخدامه", "i_k_strength": "نقطة قوة",
         "ideas_kept": "حُفظت {n} فكرة من {name}.",
+        "map_h": "خريطتك",
+        "map_note": "كل ما قرأه kb (بطاقاتك وكتبك وصندوقك) في خريطة أفكار واحدة. اسألها سؤالًا، وقل نعم أو لا لأفكار "
+                    "جديدة صنعتها من ضمّ فكرتين من أفكارك، أو تجوّل فيها كمدينة.",
+        "map_empty": "الخريطة لا تحمل أي فكرة بعد. تمتلئ كلما قرأ kb بطاقاتك وكتبك وصندوقك.",
+        "map_num": "{t} فكرة في {s} موضوعًا، و{l} رابطًا. أفكار جديدة احتفظت بها: {m}.",
+        "map_waits": "{n} من عناصر صندوقك تنتظر أن تُقرأ إليها.",
+        "map_ask_ph": "اسأل خريطتك، مثلًا: ما الذي قد يساعد حصة الخَبز في إيجاد طلاب؟",
+        "map_find": "ابحث (مجانًا، بلا نموذج)", "map_ask": "اسأل نموذجًا", "map_who": "«اسأل» يرسله إلى {who}.", "map_city": "افتح المدينة",
+        "map_no_model": "لا يمكن سؤال أي نموذج الآن: {e}",
+        "map_wed_h": "أفكار جديدة تنتظر موافقتك ({n})",
+        "map_wed_none": "لا فكرة جديدة تنتظرك. اصنع أفكارًا جديدة، ويضمّ {who} أزواجًا من أفكارك في أفكار جديدة "
+                        "لتحكم عليها.",
+        "map_marry": "اصنع أفكارًا جديدة", "map_from": "من", "map_and": "و", "map_why": "لماذا",
+        "map_check": "تحقّق", "map_yes": "نعم، احتفظ بها", "map_no": "لا",
+        "map_busy": "يقرأ kb صندوقك إلى الخريطة الآن. حاول بعد دقيقة.",
+        "map_kept": "احتُفظ بها. هي الآن على خريطتك.", "map_dropped": "أُسقطت. لن تُعرض مرة أخرى.",
+        "map_found_none": "لا شيء على خريطتك قريب من هذا السؤال.",
+        "map_missing": "كلمات لا تحملها خريطتك: {w}",
+        "map_ans_none": "لم تجتز أي جملة الفحص، فلا إجابة لعرضها.",
+        "map_ans_dropped": "لم يُعرض: {n} جملة لم تستند إلى شيء أرسله kb.",
+        "map_gaps": "ما ينقص الخريطة", "map_src": "من", "map_q_none": "اكتب سؤالًا أولًا.",
+        "map_needs": "احتياجات لا يساعدها شيء على الخريطة بعد", "map_contra": "أفكار تناقض بعضها",
+        "j_map_ask": "{who} يجيب من خريطتك.",
+        "j_map_marry": "{who} يصنع أفكارًا جديدة من أزواج أفكارك.",
+        "j_map_ask_done": "أُجيب. الإجابة تحت السؤال.",
+        "j_map_marry_done": "{n} أفكار جديدة تنتظر موافقتك.",
+        "j_map_marry_none": "لا فكرة جديدة هذه المرة: الأزواج التي أُعطيها لم تصنع واحدة.",
         "books_h": "كتبك",
         "books_note": "مُستخرِج الإطار، وكيل kb للكتب. أعطه عنوانًا فيعيد إليك إطار الكتاب، ومنصة خاصة به، وميزات "
                       "للمنصات التي على بطاقاتك، وأغنية تتذكره بها. يعمل مما يعرفه النموذج عن الكتاب لا من مقاطعك؛ "
@@ -559,7 +613,7 @@ button:disabled{opacity:.6;cursor:default}
 .pending li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding:4px 0}
 .pending span{overflow-wrap:anywhere}
 .pending .btn{min-height:40px;min-width:44px;padding:0 12px;font-size:1.1rem}
-.books textarea{min-height:4.5em}.book-deep{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.book-picks{flex-wrap:wrap;gap:8px 14px}.book-picks label{display:inline-flex;gap:6px;align-items:center}.book-picks select{font:inherit;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px}.book-list details>summary{cursor:pointer;list-style:none}.book-list h4{margin:10px 0 4px}.song{white-space:pre-wrap;font:inherit;background:var(--card);border-inline-start:3px solid var(--line);padding:8px 10px;margin:4px 0}
+.books textarea{min-height:4.5em}.book-deep{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.map .meta{display:block;grid-column:auto;margin:2px 0}.map-ans,.map-wed{padding-inline-start:1.2em}.map-ans li,.map-wed li{margin:10px 0}.map-wed .row{margin-top:6px;gap:8px}.map textarea{width:100%;min-height:3em}.map h3{margin:16px 0 6px;font-size:1rem}.book-picks{flex-wrap:wrap;gap:8px 14px}.book-picks label{display:inline-flex;gap:6px;align-items:center}.book-picks select{font:inherit;padding:6px 8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px}.book-list details>summary{cursor:pointer;list-style:none}.book-list h4{margin:10px 0 4px}.song{white-space:pre-wrap;font:inherit;background:var(--card);border-inline-start:3px solid var(--line);padding:8px 10px;margin:4px 0}
 .inbox{list-style:none;margin:14px 0 0;padding:0}
 .inbox li{display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:10px;row-gap:2px;border-top:1px solid var(--line);padding:10px 2px}
 .kind{grid-row:1/span 4;font-weight:700}
@@ -696,6 +750,58 @@ if (ask){
     r.readAsText(f);
   });
   if (ask.getAttribute("data-running") === "1"){ jobLock(true); jobPoll(); }
+}
+
+var mbox = document.getElementById("map");
+if (mbox){
+  var msay = document.getElementById("map-say"), mout = document.getElementById("map-out"),
+      mq = document.getElementById("map-q");
+  var mshow = function(j){ msay.textContent = j.say || ""; msay.className = j.cls || "soft small"; };
+  var mpost = function(body){
+    body.lang = L.lang;
+    return fetch("/api/map", {method: "POST", headers: {"Content-Type": "application/json", "X-KB": "1"}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.say || j.error || String(r.status)); return j; }); });
+  };
+  var mpoll = function(){
+    fetch("/api/job?lang=" + L.lang).then(function(r){ return r.json(); }).then(function(j){
+      mshow(j);
+      if (j.status === "running"){ setTimeout(mpoll, 3000); return; }
+      if (j.html) mout.innerHTML = j.html;
+      if (j.kind === "map-marry") again("#map");
+      mbox.querySelectorAll("button").forEach(function(b){ b.disabled = false; });
+    }).catch(function(){ setTimeout(mpoll, 5000); });
+  };
+  var mfail = function(b){ return function(e){ mshow({say: e.message, cls: "err"}); if (b) b.disabled = false; }; };
+  var mfind = document.getElementById("map-find"), mask = document.getElementById("map-ask"),
+      mmarry = document.getElementById("map-marry");
+  mfind.addEventListener("click", function(){
+    if (!mq.value.trim()){ mshow({say: L.map_q_none, cls: "err"}); return; }
+    mfind.disabled = true;
+    mpost({do: "find", q: mq.value}).then(function(j){ mout.innerHTML = j.html; mshow({}); mfind.disabled = false; })
+      .catch(mfail(mfind));
+  });
+  if (mask) mask.addEventListener("click", function(){
+    if (!mq.value.trim()){ mshow({say: L.map_q_none, cls: "err"}); return; }
+    mask.disabled = true; mshow({say: L.starting}); mout.innerHTML = "";
+    mpost({do: "ask", q: mq.value}).then(function(j){ mshow(j); if (j.status === "running") mpoll(); else mask.disabled = false; })
+      .catch(mfail(mask));
+  });
+  if (mmarry) mmarry.addEventListener("click", function(){
+    mmarry.disabled = true; mshow({say: L.starting});
+    mpost({do: "marry"}).then(function(j){ mshow(j); if (j.status === "running") mpoll(); else mmarry.disabled = false; })
+      .catch(mfail(mmarry));
+  });
+  mbox.querySelectorAll(".map-do").forEach(function(b){
+    b.addEventListener("click", function(){
+      var li = b.closest("li"); li.querySelectorAll("button").forEach(function(x){ x.disabled = true; });
+      mpost({do: b.getAttribute("data-do"), id: li.getAttribute("data-id")})
+        .then(function(j){ li.innerHTML = ""; var p = document.createElement("span"); p.className = "kept";
+                           p.textContent = j.say; li.appendChild(p); })
+        .catch(function(e){ li.querySelectorAll("button").forEach(function(x){ x.disabled = false; });
+                            mshow({say: e.message, cls: "err"}); });
+    });
+  });
+  if (mbox.getAttribute("data-busy")){ mbox.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); mpoll(); }
 }
 
 var bgo = document.getElementById("book-go");
@@ -1040,7 +1146,8 @@ def job_say(state: dict, lang: str) -> dict:
     st, kind = state.get("status", "idle"), state.get("kind")
     out = {"status": st, "kind": kind, "say": "", "cls": ""}
     if st == "running":
-        key = {"advise": "j_advise", "frame": "j_frame"}.get(kind, "j_scout")
+        key = {"advise": "j_advise", "frame": "j_frame", "map-ask": "j_map_ask",
+               "map-marry": "j_map_marry"}.get(kind, "j_scout")
         out["say"] = _t(lang, key, who=", ".join(state.get("models") or []))
     elif st == "failed":
         out.update(say=_t(lang, "j_failed", e=state.get("error") or "?"), cls="err")
@@ -1069,6 +1176,11 @@ def job_say(state: dict, lang: str) -> dict:
         if r.get("left"):
             say += " " + _t(lang, "j_frame_left", n=r["left"])
         out.update(say=say, cls=cls, link="#books", link_text=_t(lang, "books_h"))
+    elif st == "done" and kind == "map-ask":
+        out.update(say=_t(lang, "j_map_ask_done"), cls="kept", html=map_answer_html(state.get("result") or {}, lang))
+    elif st == "done" and kind == "map-marry":
+        n = len((state.get("result") or {}).get("proposed") or [])
+        out.update(say=_t(lang, "j_map_marry_done", n=n) if n else _t(lang, "j_map_marry_none"), cls="kept" if n else "")
     elif st == "done" and kind == "scout":
         c = actions.scout_summary(state.get("result") or {})
         say = _t(lang, "j_scout_done", n=c["read"], c=c["chances"], u=c["unsure"]) if c["read"] else _t(lang, "j_scout_nothing")
@@ -1414,6 +1526,93 @@ def ideas_box(lang: str, v: dict | None) -> str:
     return "".join(out) + "</section>"
 
 
+
+def map_answer_html(r: dict, lang: str) -> str:
+    """The map's answer: each sentence with where it comes from, then what the map lacks."""
+    out = []
+    if r.get("asked") and r.get("answer"):
+        out.append('<ol class="map-ans">' + "".join(
+            f'<li><bdi>{_e(x["says"])}</bdi>' + "".join(f'<span class="meta">{_e(_t(lang, "map_src"))}: <bdi>{_e(s)}</bdi></span>'
+                                                       for s in x.get("sources") or [])
+            + "".join(f'<span class="meta err">{_e(_t(lang, "map_check"))}: {_e(f)}</span>'
+                      for f in x.get("figures_not_in_source") or []) + "</li>" for x in r["answer"]) + "</ol>")
+    elif r.get("asked"):
+        out.append(f'<p class="soft">{_e(_t(lang, "map_ans_none"))}</p>')
+    else:
+        out.append(f'<p class="soft">{_e(_t(lang, "map_found_none"))}</p>')
+    if r.get("dropped"):
+        out.append(f'<p class="soft small">{_e(_t(lang, "map_ans_dropped", n=len(r["dropped"])))}</p>')
+    gaps = list(r.get("missing") or [])
+    if r.get("missing_words"):
+        gaps.append(_t(lang, "map_missing", w=", ".join(r["missing_words"])))
+    if gaps:
+        out.append(f'<p class="soft small">{_e(_t(lang, "map_gaps"))}:</p><ul class="map-gaps">' + "".join(f"<li><bdi>{_e(g)}</bdi></li>" for g in gaps) + "</ul>")
+    return "".join(out)
+
+
+def map_found_html(r: dict, lang: str) -> str:
+    """No model: the thoughts nearest your question, each with where it comes from."""
+    if not r.get("thoughts"):
+        out = f'<p class="soft">{_e(_t(lang, "map_found_none"))}</p>'
+    else:
+        out = '<ul class="map-ans">' + "".join(
+            f'<li><bdi>{_e(t["text"])}</bdi><span class="meta"><bdi>{_e(t["subject"])}</bdi> · {_e(_t(lang, "map_src"))}: '
+            f'<bdi>{_e(t["source"])}</bdi></span></li>' for t in r["thoughts"]) + "</ul>"
+    if r.get("missing_words"):
+        out += f'<p class="soft small">{_e(_t(lang, "map_missing", w=", ".join(r["missing_words"])))}</p>'
+    return out
+
+
+def map_box(lang: str, m, who: str | None, problem: str | None, busy: str | None) -> str:
+    """Your map: the numbers, a question to ask it, the new ideas waiting for your yes, and the city."""
+    from ..thoughts import read as tk_read
+    from ..thoughts import store as tk
+    s = tk.summary(m)
+    head = (f'<section class="box map" id="map" data-busy="{_e(busy or "")}"><h2>{_e(_t(lang, "map_h"))}</h2>'
+            f'<p class="soft small">{_e(_t(lang, "map_note"))}</p>')
+    if not s["thoughts"]:
+        return head + f'<p class="soft">{_e(_t(lang, "map_empty"))}</p></section>'
+    out = [head, f'<p>{_e(_t(lang, "map_num", t=s["thoughts"], s=len(s["subjects"]), l=sum(s["links"].values()), m=s["married"]))}'
+                 f' <a href="/city?lang={lang}">{_e(_t(lang, "map_city"))}</a></p>']
+    waits = len(tk_read.waiting(m))
+    if waits:
+        out.append(f'<p class="soft small">{_e(_t(lang, "map_waits", n=waits))}</p>')
+    out.append(f'<textarea id="map-q" dir="auto" rows="2" maxlength="600" placeholder="{_e(_t(lang, "map_ask_ph"))}" '
+               f'aria-label="{_e(_t(lang, "map_ask_ph"))}"></textarea>'
+               f'<div class="row"><button type="button" id="map-find">{_e(_t(lang, "map_find"))}</button>'
+               + (f'<button type="button" id="map-ask">{_e(_t(lang, "map_ask"))}</button>' if who else "")
+               + f'<span id="map-say" role="status" class="soft small">'
+               f'{_e(_t(lang, "map_who", who=who)) if who else _e(_t(lang, "map_no_model", e=problem or "?"))}</span></div>'
+               '<div id="map-out"></div>')
+    g = tk.gaps(m)
+    wed = g["marriages"]
+    out.append(f'<h3>{_e(_t(lang, "map_wed_h", n=len(wed)))}</h3>')
+    if wed:
+        rows = []
+        for r in wed[:10]:
+            a, b = m.thoughts.get(r["a"]) or {}, m.thoughts.get(r["b"]) or {}
+            rows.append(f'<li data-id="{_e(r["id"])}"><b><bdi>{_e(r["child"])}</bdi></b>'
+                        f'<span class="meta">{_e(_t(lang, "map_from"))}: <bdi>{_e(a.get("text", "?"))}</bdi></span>'
+                        f'<span class="meta">{_e(_t(lang, "map_and"))}: <bdi>{_e(b.get("text", "?"))}</bdi></span>'
+                        + (f'<span class="meta">{_e(_t(lang, "map_why"))}: <bdi>{_e(r["why"])}</bdi></span>' if r.get("why") else "")
+                        + "".join(f'<span class="meta err">{_e(_t(lang, "map_check"))}: {_e(n)}</span>' for n in r.get("notes") or [])
+                        + f'<span class="row"><button type="button" class="map-do" data-do="approve">{_e(_t(lang, "map_yes"))}</button>'
+                        f'<button type="button" class="map-do" data-do="decline">{_e(_t(lang, "map_no"))}</button></span></li>')
+        out.append(f'<ul class="map-wed">{"".join(rows)}</ul>')
+    elif who:
+        out.append(f'<p class="soft small">{_e(_t(lang, "map_wed_none", who=who))}</p>')
+    if who and tk.candidates(m, 1):
+        out.append(f'<div class="row"><button type="button" id="map-marry">{_e(_t(lang, "map_marry"))}</button></div>')
+    lists = [(_t(lang, "map_needs"), [t["text"] for t in g["needs_alone"]]),
+             (_t(lang, "map_contra"), [f'{m.thoughts[ln["a"]]["text"]} \u2194 {m.thoughts[ln["b"]]["text"]}'
+                                      for ln in g["contradictions"]])]
+    lists = [(h, xs) for h, xs in lists if xs]
+    if lists:
+        out.append(f'<details class="g-more"><summary>{_e(_t(lang, "map_gaps"))}</summary>' + "".join(
+            f'<h4>{_e(h)} ({len(xs)})</h4><ul>' + "".join(f"<li><bdi>{_e(x)}</bdi></li>" for x in xs[:8]) + "</ul>"
+            for h, xs in lists) + "</details>")
+    return "".join(out) + "</section>"
+
 def book_picks(lang: str, offer: list[str], first: str | None) -> str:
     """Who frames: one model, a second one to compare, and a third to bring both together. Only models you can ask."""
     if len(offer) < 2:
@@ -1668,7 +1867,8 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
           today: date | None = None, box: list[dict] | None = None, got: dict | None = None,
           ask: str | None = None, where: str | None = None, waits: str | None = None, soon: str | None = None,
           nudges: str | None = None, grows: str | None = None, ideas_html: str | None = None,
-          books_html: str | None = None, update: dict | None = None, mapped: dict | None = None) -> str:
+          books_html: str | None = None, update: dict | None = None, mapped: dict | None = None,
+          map_html: str | None = None) -> str:
     """The first page: your inbox, every advice run, newest first, with what you have recorded, and your lessons."""
     lang = lang if lang in LABELS else "en"
     runs = query.runs(log, task="advise", limit=limit) if log else []
@@ -1694,7 +1894,8 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
     via = f'<p class="soft small">{_e(_t(lang, "via", who=who))}</p>' if who else ""
     hud = theme.hud(theme.standing(page.history(log, limit=1_000_000) if log else [], today), lang)
     keys = ("add", "saving", "not_saved", "send", "sending", "not_sent", "record", "stop", "remove", "too_big", "no_mic",
-            "starting", "reading", "where_on", "shared", "share_again", "g_copied", "g_copy_fail", "g_sending", "up_going")
+            "starting", "reading", "where_on", "shared", "share_again", "g_copied", "g_copy_fail", "g_sending", "up_going",
+            "map_q_none")
     runs_box = f'<section class="box" id="runs"><h2>{_e(_t(lang, "runs_h"))}</h2>{runs_html}</section>'
     lessons_box = (f'<section class="box" id="lessons"><h2>{_e(_t(lang, "lessons_h"))} ({len(lessons)})</h2>'
                    f'<p class="soft small">{_e(_t(lang, "lessons_note"))}</p>{lesson_html}'
@@ -1706,10 +1907,10 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
     # column, inbox first. Without an inbox the runs take the wide column.
     # The Ask kb box comes first in the narrow column: the buttons for what used to need the terminal.
     if box is not None:
-        main = (soon or "") + inbox_html(box, lang, got, mapped=mapped) + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
+        main = (soon or "") + inbox_html(box, lang, got, mapped=mapped) + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
         side = (ask or "") + (nudges or "") + runs_box + lessons_box
     else:
-        main = (soon or "") + runs_box + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
+        main = (soon or "") + runs_box + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
         side = (ask or "") + (nudges or "") + lessons_box
     blob = json.dumps({**{k: LABELS[lang][k] for k in keys}, "lang": lang, "short": SHORT_NOTE, "max_file": inb.MAX_FILE},
                       ensure_ascii=False).replace("<", "\\u003c")
@@ -1932,6 +2133,40 @@ class Kb:
         c = self.chosen()
         return [*c["paid"], *[n for n in c["here"] if n not in c["paid"]]]
 
+    def map_busy(self) -> str | None:
+        """Why the map cannot be changed this minute: the inbox reader or a map job is writing it."""
+        if self.map_state.get("running"):
+            return "reader"
+        j = self.jobs.state()
+        if j.get("status") == "running" and str(j.get("kind", "")).startswith("map-"):
+            return j["kind"]
+        return None
+
+    def map_html(self, lang: str) -> str:
+        from ..thoughts import store as tk
+        who, _, problem = self.framer()
+        try:
+            return map_box(lang, tk.Map(self.map_file), who[0] if who else None, problem, self.map_busy())
+        except (ValueError, KeyError, OSError):
+            traceback.print_exc()
+            return ""
+
+    def map_start(self, what: str, lang: str, q: str = "") -> dict | None:
+        """Ask the map a question, or have a model make new ideas from pairs of thoughts, as a background job."""
+        who, allow, _ = self.framer()
+        if not who or self.jobs.state()["status"] == "running":
+            return None
+        day = ["--today", self.today.isoformat()] if self.today else []
+        rest = ["ask", q] if what == "ask" else ["marry", "--pairs", 3]
+        argv = actions.cli("thoughts", *rest, "--model", who[0], "--json", "--map", self.map_file, "--file", self.picture,
+                           "--inbox", self.inbox.root, "--books", self.shelf.folder, "--models-file", self.models,
+                           "--runlog", self.runlog, "--private", self.private, "--lang", lang,
+                           *(["--allow", ",".join(allow)] if allow else []), *day)
+        try:
+            return self.jobs.start(f"map-{what}", argv, models=who)
+        except actions.Busy:
+            return None
+
     def books_html(self, lang: str) -> str:
         who, _, problem = self.framer()
         return books_box(lang, self.shelf, who, problem,
@@ -2045,6 +2280,9 @@ class Kb:
         self.map_state = {"running": True, "model": who, "errors": errors}
         try:
             for _ in range(rounds):
+                j = self.jobs.state()             # a map job is writing the map: read the rest next time
+                if j.get("status") == "running" and str(j.get("kind", "")).startswith("map-"):
+                    break
                 code, out, err = self.map_run(argv)
                 try:
                     rows = json.loads(out) if out.strip().startswith("[") else []
@@ -2210,7 +2448,7 @@ class Handler(BaseHTTPRequestHandler):
                                  soon=self.kb.soon_html(lang), nudges=self.kb.nudge_html(lang),
                                  grows=self.kb.grow_html(lang), ideas_html=self.kb.ideas_html(lang),
                                  books_html=self.kb.books_html(lang), update=self.kb.update_state,
-                                 mapped=self.kb.mapped())
+                                 mapped=self.kb.mapped(), map_html=self.kb.map_html(lang))
                 finally:
                     if log:
                         log.close()
@@ -2232,6 +2470,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, job_say(self.kb.jobs.state(), lang))
             if path == "/check":
                 return self._send(200, self._check(lang))
+            if path == "/city":
+                from ..thoughts import city
+                from ..thoughts import store as tk
+                return self._send(200, city.build(tk.Map(self.kb.map_file), today=self.kb.today, lang=lang))
             if path == "/chances":
                 return self._send(200, self._chances(lang))
             if path == "/where":
@@ -2308,6 +2550,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, {"ok": True})
             if path == "/api/books":
                 return self._books(body)
+            if path == "/api/map":
+                return self._map(body)
             if path == "/api/handoff":
                 lang = body.get("lang") if body.get("lang") in LABELS else self.kb.lang
                 try:
@@ -2485,6 +2729,39 @@ class Handler(BaseHTTPRequestHandler):
             title = " ".join(str(body.get("title") or "").split())[:300]
             item = self.kb.inbox.add_text(f"{title}\n{url}" if title and title != url else url, None, today, via="laptop")
         return {"say": _t(lang, "kept_one"), "id": item["id"], "new": item["new"]}
+
+    def _map(self, body: dict) -> None:
+        """Your map box: find (no model), ask or marry (a background job), approve or decline a new idea."""
+        from ..thoughts import ask as tk_ask
+        from ..thoughts import store as tk
+        lang = body.get("lang") if body.get("lang") in LABELS else self.kb.lang
+        what, q = body.get("do"), " ".join(str(body.get("q") or "").split())[:600]
+        if what in ("find", "ask") and not q:
+            return self._json(400, {"say": _t(lang, "map_q_none"), "cls": "err"})
+        if what == "find":
+            return self._json(200, {"html": map_found_html(tk_ask.find(tk.Map(self.kb.map_file), q), lang)})
+        if what in ("approve", "decline"):
+            if self.kb.map_busy():
+                return self._json(409, {"say": _t(lang, "map_busy"), "cls": "err"})
+            m = tk.Map(self.kb.map_file)
+            try:
+                tk.approve(m, str(body.get("id") or ""), self.kb.today or date.today()) if what == "approve" else \
+                    tk.decline(m, str(body.get("id") or ""), self.kb.today or date.today())
+            except KeyError as e:
+                return self._json(400, {"say": str(e.args[0]), "cls": "err"})
+            m.save()
+            return self._json(200, {"say": _t(lang, "map_kept" if what == "approve" else "map_dropped"), "cls": "kept"})
+        if what in ("ask", "marry"):
+            if what == "marry" and self.kb.map_busy():
+                return self._json(409, {"say": _t(lang, "map_busy"), "cls": "err"})
+            if self.kb.jobs.state()["status"] == "running":
+                return self._json(409, {"say": _t(lang, "busy"), "cls": "err"})
+            state = self.kb.map_start(what, lang, q)
+            if state is None:
+                _, _, problem = self.kb.framer()
+                return self._json(400, {"say": _t(lang, "map_no_model", e=problem or "?"), "cls": "err"})
+            return self._json(200, job_say(state, lang))
+        return self._json(400, {"say": "?", "cls": "err"})
 
     def _books(self, body: dict) -> None:
         """Titles from the Your books box: onto the shelf, and the frame-outer starts on every book that waits."""
