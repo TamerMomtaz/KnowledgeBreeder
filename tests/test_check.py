@@ -153,3 +153,20 @@ def test_advice_records_weak_cards_and_your_ticks_test_whether_they_matter(tmp_p
     assert main(base + ["--json"]) == 0
     t = json.loads(capsys.readouterr().out)["ticks"]
     assert t == {"runs": 1, "weak": {"acted": 0, "pieces": 1}, "rest": {"acted": 1, "pieces": 1}, "enough": True}
+
+
+def test_your_answers_in_your_ideas_count_by_where_each_row_comes_from(pic):
+    rows = [{"id": f"{i:012x}", "project": p, "kind": "idea", "text": "t"} for i, p in enumerate(
+        ["Oud practice log"] * 5 + ["Dar Bakery order book"] * 5 + ["The Goal"] * 2 + ["Never answered"])]
+    states = ["later"] * 4 + ["useful"] + ["useful"] * 4 + ["later"] + ["done", "later"]
+    marks = {r["id"]: {"state": s, "at": "2026-11-29"} for r, s in zip(rows, states)}
+    c = check.check(pic, today=TODAY, thoughts={"rows": rows, "marks": marks})
+    assert c["thought_ticks"] == {"ready": {"useful": 4, "answered": 5}, "thin": {"useful": 1, "answered": 5},
+                                  "other": {"useful": 1, "answered": 2}}
+    md = check.check_md(c)
+    assert "You answered 12 rows. From ready cards: 4 of 5 useful. From thin or weak cards: 1 of 5 useful." in md
+    assert "less useful (20%) than rows from ready cards (80%)" in md
+    few = check.check_md(check.check(pic, today=TODAY, thoughts={"rows": rows, "marks": dict(list(marks.items())[5:])}))
+    assert "fewer than 5 answered rows" in few
+    none = check.check_md(check.check(pic, today=TODAY, thoughts={"rows": rows, "marks": {}}))
+    assert "You have not answered any row in Your ideas yet" in none

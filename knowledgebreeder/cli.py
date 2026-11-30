@@ -670,7 +670,12 @@ def _check(a, dump, pic, today) -> int:
             runs = [page.gather(log, r["id"]) for r in query.runs(log, task="advise", limit=10_000)]
         finally:
             log.close()
-    c = check.check(pic, runs, today)
+    from pathlib import Path
+
+    from .picture import ideas
+    work = Path(os.path.dirname(os.path.abspath(a.file)))
+    thoughts = {"rows": ideas.ledger(pic.cards, work / "ideas"), "marks": ideas.Book(work / "ideas.json").marks()}
+    c = check.check(pic, runs, today, thoughts)
     dump(c) if a.json else print(check.check_md(c))
     return 0
 

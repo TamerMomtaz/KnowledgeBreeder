@@ -2415,7 +2415,12 @@ class Handler(BaseHTTPRequestHandler):
                 runs = [page.gather(log, r["id"]) for r in query.runs(log, task="advise", limit=10_000)]
             finally:
                 log.close()
-        c = check.check(Picture.load(self.kb.picture), runs, self.kb.today)
+        pic = Picture.load(self.kb.picture)
+        try:
+            thoughts = {"rows": ideas.ledger(pic.cards, self.kb.ideas_dir), "marks": self.kb.ideas_book.marks()}
+        except (ValueError, KeyError, OSError):
+            thoughts = None
+        c = check.check(pic, runs, self.kb.today, thoughts)
         return doc_page(lang, title, actions.md_html(check.check_md(c), _e), _t(lang, "en_only") if lang != "en" else None)
 
     def _chances(self, lang: str) -> str:
