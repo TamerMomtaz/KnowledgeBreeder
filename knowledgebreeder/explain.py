@@ -23,7 +23,7 @@ TEXT = {
             "picture of your work."),
             ("Send kb everything. Paste, attach or record in Your inbox. On the phone, press Share in any app and "
             "pick kb."),
-            ("Start with Today: what waits on you, the most pressing first. Coming up and Where your work waits come "
+            ("Start with Today: what waits on you, the most pressing first. Coming up and What's stuck come "
             "from your cards, with no model."),
             ("Ask for advice. Then open the run, tick what you would act on, and pick the better answer. Your ticks "
             "teach kb which model to trust."),
@@ -127,7 +127,7 @@ TEXT = {
                                          "thought.")],
             },
             "books": {
-                "what": "The frame-outer, kb's agent for books. A title becomes four things: the book's framework (its "
+                "what": "kb's book reader. A title becomes four things: the book's framework (its "
                         "principles), a platform of its own, features for the platforms on your cards, and a song "
                         "that carries the ideas.",
                 "how": "Write titles, one a line, or send book: and the title to your inbox: the router hands it here. "
@@ -171,7 +171,7 @@ TEXT = {
         "steps": [
             "أضف بطاقاتك. في «اسأل kb» اضغط «أضف بطاقات من ملف» واختر ملف البطاقات. يحفظها kb صورةً لعملك.",
             "أرسل كل شيء إلى kb. الصق أو أرفق أو سجّل في «صندوقك». على الهاتف، اضغط «مشاركة» في أي تطبيق واختر kb.",
-            ("ابدأ بـ«اليوم»: ما ينتظرك، الأهم أولًا. «قريبًا» و«أين ينتظر عملك» محسوبان من بطاقاتك دون أي "
+            ("ابدأ بـ«اليوم»: ما ينتظرك، الأهم أولًا. «قريبًا» و«ما العالق» محسوبان من بطاقاتك دون أي "
             "نموذج."),
             ("اطلب نصيحة. ثم افتح التشغيل، وضع علامة على ما ستعمل به، واختر الإجابة الأفضل. علاماتك تعلّم kb بأي "
             "نموذج يثق."),
@@ -264,7 +264,7 @@ TEXT = {
                             ("map_city", "الخريطة كلها مرسومة كمدينة: حيّ لكل موضوع، ومبنى لكل فكرة.")],
             },
             "books": {
-                "what": "مُستخرِج الإطار، وكيل kb للكتب. العنوان يصير أربعة أشياء: إطار الكتاب (مبادئه)، ومنصة خاصة "
+                "what": "قارئ الكتب في kb. العنوان يصير أربعة أشياء: إطار الكتاب (مبادئه)، ومنصة خاصة "
                         "به، وميزات للمنصات التي على بطاقاتك، وأغنية تحمل أفكاره.",
                 "how": "اكتب العناوين، عنوانًا في كل سطر، أو أرسل إلى صندوقك كتاب: ثم العنوان، فيسلّمه الموزّع إلى هنا. "
                        "يعمل مما يعرفه النموذج عن الكتاب لا من مقاطعك في Audible، ويقول حين لا يعرف كتابًا. أسطره تذهب "

@@ -58,7 +58,7 @@ LABELS = {
         "title": "Your kb",
         "sub": "Served by kb on this laptop. Only this laptop, and your own devices through Tailscale, can open it.",
         "via": "Opened as {who} through your tailnet.",
-        "runs_h": "Runs", "none": "No advice run yet. Press Ask for advice.",
+        "runs_h": "Your advice", "none": "No advice run yet. Press Ask for advice.",
         "rated": "rated {r} of {n}", "not_rated": "not rated yet", "picked": "picked {w}", "failed": "failed",
         "nobody": "no answer", "lessons_h": "Your lessons",
         "lessons_note": "Every advice run follows them. Add one in your own words; it counts from the next run.",
@@ -117,7 +117,7 @@ LABELS = {
         "no_inbox_text": "Your inbox has nothing kb can read yet. Send a post, a link or a file first.",
         "cards_done": "New cards: {a}. Updated: {u}. Unchanged: {s}. Cards in your picture now: {n}.",
         "cards_none": "No PROJECT CARD in {name}, so nothing was added.", "cards_changed": "What changed:",
-        "cards_see": "See where your work waits",
+        "cards_see": "See what's stuck",
         "check_title": "Is your picture ready?", "chances_title": "Chances from your inbox",
         "back": "Back to kb", "en_only": "This page is in English for now.",
         "no_chances_yet": "kb has not read your inbox yet. Press Find chances in my inbox on the first page.",
@@ -148,7 +148,7 @@ LABELS = {
         "soon_missed": "Slipped, {when}, and still open", "soon_due": "Due {when}", "soon_on": "{when}",
         "soon_chance": "A chance from your inbox, closes {when}", "soon_who": "Waits on {who}.",
         "soon_you": "Waits on you.",
-        "nudge_h": "Reminders on your phone",
+        "nudge_h": "Phone reminders",
         "nudge_note": "kb sends your phone a morning note (what is close, what slipped, what waits on you) and a reminder "
                       "the day before and on the day of each deadline. They go through ntfy, a free notification app. "
                       "Only short lines leave this laptop, and anything private is cut down to its card's name. ntfy "
@@ -165,7 +165,7 @@ LABELS = {
         "nudge_last": "Last sent: {last}", "nudge_none": "Nothing sent yet.",
         "nudge_err": "The last try failed: {e}. kb tries again in five minutes.",
         "nudge_sent": "Sent. Look at your phone.", "nudge_first": "Turn phone reminders on first.",
-        "grow_h": "kb grows from your cards",
+        "grow_h": "Ideas from your cards",
         "grow_note": "Lines on your cards that would make kb itself better: kb's own card, and the parts and ideas on "
                      "other cards that name kb. Say which to build; the build list is what gets built next.",
         "grow_build_h": "To build ({n})", "grow_new_h": "New from your cards ({n})", "grow_all": "See all {n} new lines",
@@ -176,7 +176,7 @@ LABELS = {
         "g_build": "Build this", "g_later": "Not now", "g_done": "Done", "g_copy": "Copy the build list",
         "g_copied": "Copied. Paste it into your chat with Claude to have it built.",
         "g_send": "Send to Claude", "g_sending": "Sending to Claude…",
-        "nav_h": "kb's boxes", "nav_all": "All",
+        "nav_h": "kb's boxes", "nav_all": "All boxes", "nav_more": "More",
         "up_new": "New kb code is ready: {n} change(s) from GitHub.", "up_btn": "Update kb",
         "up_going": "Updating kb…", "up_done": "kb is updated and restarting. This page reloads by itself.",
         "up_done_hand": "kb is updated. Stop kb serve in its terminal (Ctrl+C) and start it again.",
@@ -243,7 +243,7 @@ LABELS = {
         "j_map_marry_done": "{n} new ideas wait for your yes.",
         "j_map_marry_none": "No new idea this time: the pairs it was given did not make one.",
         "books_h": "Your books",
-        "books_note": "The frame-outer, kb's agent for books. Give it a title: it gives back the book's framework, a "
+        "books_note": "kb's book reader. Give it a title: it gives back the book's framework, a "
                       "platform of its own, features for the platforms on your cards, and a song to remember it by. "
                       "It works from what the model knows of the book, not your clips; tick what rings true in Your ideas.",
         "books_ph": "Book titles, one a line", "b_frame": "Frame them out",
@@ -262,11 +262,11 @@ LABELS = {
         "bk_framework": "The framework", "bk_platform": "A platform of its own", "bk_features": "Features for your platforms",
         "bk_song": "The song", "bk_unsure": "Least sure of", "bk_by": "by {who}", "bk_rests": "Rests on: {p}.",
         "bk_from": "from", "bk_use": "Use:",
-        "j_frame": "The frame-outer is reading your books with {who}.",
+        "j_frame": "kb is reading your books with {who}.",
         "j_frame_done": "Framed: {n}. Their lines are in Your ideas.", "j_frame_some": "Framed: {n}. Not framed: {f} ({e}).",
         "j_frame_none": "No book was framed: {e}", "j_frame_left": "{n} more wait: press Frame them out again.",
-        "in_books": "Books: {n}, sent to the frame-outer (Your books).",
-        "eng_h": "Where your work waits",
+        "in_books": "Books: {n}, sent to Your books.",
+        "eng_h": "What's stuck",
         "eng_note": "Worked out from your cards on this laptop, with no model: what waits on whom, and how long things "
                     "wait. The math comes from your research Mathematical Engines of Plan→T.",
         "eng_frees": "What frees the most",
@@ -293,7 +293,7 @@ LABELS = {
         "title": "kb الخاص بك",
         "sub": "يعرضها kb من هذا اللابتوب. لا يفتحها إلا هذا اللابتوب وأجهزتك أنت عبر Tailscale.",
         "via": "فُتحت باسم {who} عبر شبكتك الخاصة.",
-        "runs_h": "التشغيلات", "none": "لا يوجد تشغيل نصائح بعد. اضغط اطلب نصيحة.",
+        "runs_h": "نصائحك", "none": "لا يوجد تشغيل نصائح بعد. اضغط اطلب نصيحة.",
         "rated": "التقييم: {r} من {n}", "not_rated": "لم يُقيَّم بعد", "picked": "الاختيار: {w}", "failed": "فشل",
         "nobody": "لا إجابة", "lessons_h": "دروسك",
         "lessons_note": "كل تشغيل نصائح يتبعها. أضف درسًا بكلماتك، ويُحسب من التشغيل التالي.",
@@ -350,7 +350,7 @@ LABELS = {
         "no_inbox_text": "لا شيء في صندوقك يستطيع kb قراءته بعد. أرسل منشورًا أو رابطًا أو ملفًا أولًا.",
         "cards_done": "بطاقات جديدة: {a}. حُدّثت: {u}. بلا تغيير: {s}. في صورتك الآن: {n}.",
         "cards_none": "لا توجد PROJECT CARD في {name}، فلم يُضف شيء.", "cards_changed": "ما الذي تغيّر:",
-        "cards_see": "انظر أين ينتظر عملك",
+        "cards_see": "انظر ما العالق",
         "check_title": "هل صورتك جاهزة؟", "chances_title": "الفرص من صندوقك",
         "back": "عودة إلى kb", "en_only": "هذه الصفحة بالإنجليزية حاليًا.",
         "no_chances_yet": "لم يقرأ kb صندوقك بعد. اضغط «ابحث عن فرص في صندوقي» في الصفحة الأولى.",
@@ -380,7 +380,7 @@ LABELS = {
         "soon_missed": "فات موعده {when} وما زال مفتوحًا", "soon_due": "موعده {when}", "soon_on": "{when}",
         "soon_chance": "فرصة من صندوقك، تُغلق {when}", "soon_who": "ينتظر: {who}.",
         "soon_you": "ينتظرك أنت.",
-        "nudge_h": "تذكيرات على هاتفك",
+        "nudge_h": "تذكيرات الهاتف",
         "nudge_note": "يرسل kb إلى هاتفك رسالة صباحية (ما اقترب، وما فات موعده، وما ينتظرك) وتذكيرًا قبل كل موعد نهائي "
                       "بيوم وفي يومه. تصل عبر ntfy، وهو تطبيق إشعارات مجاني. لا يخرج من هذا اللابتوب إلا سطور قصيرة، "
                       "وكل ما هو خاص يُختصر إلى اسم بطاقته. يحتفظ ntfy بكل رسالة على خادمه حتى 12 ساعة. يجب أن يكون "
@@ -397,7 +397,7 @@ LABELS = {
         "nudge_last": "آخر إرسال: {last}", "nudge_none": "لم يُرسل شيء بعد.",
         "nudge_err": "فشلت المحاولة الأخيرة: {e}. يحاول kb مرة أخرى بعد خمس دقائق.",
         "nudge_sent": "أُرسلت. انظر إلى هاتفك.", "nudge_first": "شغّل تذكيرات الهاتف أولًا.",
-        "grow_h": "kb ينمو من بطاقاتك",
+        "grow_h": "أفكار من بطاقاتك",
         "grow_note": "سطور على بطاقاتك تجعل kb نفسه أفضل: بطاقة kb نفسها، والأجزاء والأفكار على البطاقات الأخرى التي "
                      "تذكر kb. قل أيها يُبنى؛ قائمة البناء هي ما يُبنى بعد ذلك.",
         "grow_build_h": "للبناء ({n})", "grow_new_h": "جديد من بطاقاتك ({n})", "grow_all": "اعرض كل السطور الجديدة: {n}",
@@ -408,7 +408,7 @@ LABELS = {
         "g_build": "ابنِ هذا", "g_later": "ليس الآن", "g_done": "تم", "g_copy": "انسخ قائمة البناء",
         "g_copied": "نُسخت. الصقها في محادثتك مع Claude ليبنيها.",
         "g_send": "أرسلها إلى Claude", "g_sending": "يُرسلها إلى Claude…",
-        "nav_h": "صناديق kb", "nav_all": "الكل",
+        "nav_h": "صناديق kb", "nav_all": "كل الصناديق", "nav_more": "المزيد",
         "up_new": "كود جديد لـ kb جاهز: {n} تغيير من GitHub.", "up_btn": "حدّث kb",
         "up_going": "يُحدّث kb…", "up_done": "حُدّث kb ويُعاد تشغيله. ستُحمّل هذه الصفحة من جديد وحدها.",
         "up_done_hand": "حُدّث kb. أوقف kb serve في نافذته (Ctrl+C) ثم شغّله من جديد.",
@@ -475,7 +475,7 @@ LABELS = {
         "j_map_marry_done": "{n} أفكار جديدة تنتظر موافقتك.",
         "j_map_marry_none": "لا فكرة جديدة هذه المرة: الأزواج التي أُعطيها لم تصنع واحدة.",
         "books_h": "كتبك",
-        "books_note": "مُستخرِج الإطار، وكيل kb للكتب. أعطه عنوانًا فيعيد إليك إطار الكتاب، ومنصة خاصة به، وميزات "
+        "books_note": "قارئ الكتب في kb. أعطه عنوانًا فيعيد إليك إطار الكتاب، ومنصة خاصة به، وميزات "
                       "للمنصات التي على بطاقاتك، وأغنية تتذكره بها. يعمل مما يعرفه النموذج عن الكتاب لا من مقاطعك؛ "
                       "علّم ما يبدو لك صحيحًا في «أفكارك».",
         "books_ph": "عناوين الكتب، عنوان في كل سطر", "b_frame": "استخرج أطرها",
@@ -494,11 +494,11 @@ LABELS = {
         "bk_framework": "الإطار", "bk_platform": "منصة خاصة به", "bk_features": "ميزات لمنصاتك",
         "bk_song": "الأغنية", "bk_unsure": "أقل ما هو متأكد منه", "bk_by": "تأليف {who}", "bk_rests": "يقوم على: {p}.",
         "bk_from": "من", "bk_use": "الاستعمال:",
-        "j_frame": "مُستخرِج الإطار يقرأ كتبك بـ {who}.",
+        "j_frame": "kb يقرأ كتبك بـ {who}.",
         "j_frame_done": "استُخرج: {n}. أسطرها في «أفكارك».", "j_frame_some": "استُخرج: {n}. لم يُستخرج: {f} ({e}).",
         "j_frame_none": "لم يُستخرج إطار أي كتاب: {e}", "j_frame_left": "ينتظر {n} آخر: اضغط «استخرج أطرها» مرة أخرى.",
-        "in_books": "كتب: {n}، أُرسلت إلى مُستخرِج الإطار («كتبك»).",
-        "eng_h": "أين ينتظر عملك",
+        "in_books": "كتب: {n}، أُرسلت إلى «كتبك».",
+        "eng_h": "ما العالق",
         "eng_note": "محسوب من بطاقاتك على هذا اللابتوب، دون أي نموذج: ما ينتظر مَن، وكم تنتظر الأشياء. الحساب مأخوذ من "
                     "بحثك Mathematical Engines of Plan→T.",
         "eng_frees": "ما الذي يحرّر أكثر",
@@ -598,8 +598,17 @@ p{margin:0 0 6px}
 .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .top a{color:var(--accent);white-space:nowrap}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 22px}
-nav.boxes{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:0 0 18px;
-  background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+nav.boxes{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding:10px 2px;margin:0 0 18px;
+  background:var(--bg);border-bottom:1px solid var(--line)}
+nav.boxes details.more{position:relative}
+nav.boxes summary{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:2px solid var(--line);
+  border-radius:999px;cursor:pointer;list-style:none;font-weight:600;font-size:.95rem;white-space:nowrap}
+nav.boxes summary::-webkit-details-marker{display:none}
+nav.boxes summary::after{content:"\\25BE";margin-inline-start:6px}
+nav.boxes summary.on{border-color:var(--seal,#b8282e);color:var(--seal,#b8282e)}
+nav.boxes .more-list{position:absolute;inset-inline-end:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:6px;
+  min-width:230px;padding:10px;background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink)}
+nav.boxes .more-list a{justify-content:flex-start}
 nav.boxes a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:2px solid var(--line);
   border-radius:999px;color:inherit;text-decoration:none;white-space:nowrap;font-weight:600;font-size:.95rem}
 nav.boxes a:hover,nav.boxes a:focus-visible{border-color:var(--ink)}
@@ -964,7 +973,8 @@ if (upgo){
 var bar = document.querySelector("nav.boxes");
 if (bar){
   var shown = Array.prototype.slice.call(document.querySelectorAll(".layout section.box[id]")),
-      ids = shown.map(function(x){ return x.id; }), links = bar.querySelectorAll("a[data-box]");
+      ids = shown.map(function(x){ return x.id; }), links = bar.querySelectorAll("a[data-box]"),
+      drawer = bar.querySelector("details.more");
   var keep = function(id){ try { localStorage.setItem("kb-box", id); } catch (e) {} };
   var kept = function(){ try { return localStorage.getItem("kb-box"); } catch (e) { return null; } };
   var show = function(id, jump){
@@ -974,8 +984,14 @@ if (bar){
     for (var i = 0; i < links.length; i++){
       var on = links[i].getAttribute("data-box") === (one ? id : "all");
       links[i].classList.toggle("on", on);
-      if (on){ links[i].setAttribute("aria-current", "true"); if (links[i].scrollIntoView) links[i].scrollIntoView({block: "nearest", inline: "center"}); }
+      if (on) links[i].setAttribute("aria-current", "true");
       else links[i].removeAttribute("aria-current");
+    }
+    if (drawer){                     // More names the box it holds that is open, and closes once you pick
+      var inside = drawer.querySelector("a.on"), sum = drawer.querySelector("summary");
+      sum.classList.toggle("on", !!inside && inside.getAttribute("data-box") !== "all");
+      sum.textContent = inside && inside.getAttribute("data-box") !== "all" ? inside.textContent : L.nav_more;
+      drawer.open = false;
     }
     if (jump) window.scrollTo(0, bar.offsetTop);
     else if (one){                       // open at the top, menu in sight, after the browser's own jump to #box
@@ -1882,20 +1898,23 @@ def manifest(lang: str) -> dict:
                                         "files": [{"name": "files", "accept": SHARE_ACCEPT}]}}}
 
 
+NAV_FIRST = ("today", "inbox", "map", "ask")      # the boxes most days need; the rest wait under More
 _NAV_BOX = re.compile(r'<section class="box[^"]*" id="([a-z]+)"[^>]*><h2>(.*?)</h2>', re.DOTALL)
 
 
 def nav(boxes: str, lang: str) -> str:
     """A menu bar naming every box. The page shows one box at a time, so nothing needs a long scroll; All shows them
     all again. Without scripts the names are plain links that jump to each box."""
-    links = []
+    first, more = [], []
     for m in _NAV_BOX.finditer(boxes):
         name = html.unescape(re.sub(r"<[^>]+>", "", m[2])).strip()
-        links.append(f'<a href="#{m[1]}" data-box="{m[1]}"><bdi>{_e(name)}</bdi></a>')
-    if len(links) < 2:
+        (first if m[1] in NAV_FIRST else more).append(f'<a href="#{m[1]}" data-box="{m[1]}"><bdi>{_e(name)}</bdi></a>')
+    if len(first) + len(more) < 2:
         return ""
-    return (f'<nav class="boxes" aria-label="{_e(_t(lang, "nav_h"))}">'
-            f'<a href="#all" data-box="all">{_e(_t(lang, "nav_all"))}</a>{"".join(links)}</nav>')
+    every = f'<a href="#all" data-box="all">{_e(_t(lang, "nav_all"))}</a>'
+    drawer = (f'<details class="more"><summary>{_e(_t(lang, "nav_more"))}</summary>'
+              f'<div class="more-list">{"".join(more)}{every}</div></details>')
+    return f'<nav class="boxes" aria-label="{_e(_t(lang, "nav_h"))}">{"".join(first)}{drawer}</nav>'
 
 
 def update_strip(update: dict | None, lang: str) -> str:
@@ -1940,7 +1959,7 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
     hud = theme.hud(theme.standing(page.history(log, limit=1_000_000) if log else [], today), lang)
     keys = ("add", "saving", "not_saved", "send", "sending", "not_sent", "record", "stop", "remove", "too_big", "no_mic",
             "starting", "reading", "where_on", "shared", "share_again", "g_copied", "g_copy_fail", "g_sending", "up_going",
-            "map_q_none")
+            "map_q_none", "nav_more")
     runs_box = f'<section class="box" id="runs"><h2>{_e(_t(lang, "runs_h"))}</h2>{runs_html}</section>'
     lessons_box = (f'<section class="box" id="lessons"><h2>{_e(_t(lang, "lessons_h"))} ({len(lessons)})</h2>'
                    f'<p class="soft small">{_e(_t(lang, "lessons_note"))}</p>{lesson_html}'

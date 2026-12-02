@@ -156,7 +156,7 @@ def test_the_page_shows_the_box_in_both_languages(kb):
     assert "Name who does these" in doc and "waits on you" in doc and "waits on nobody named" in doc and "Quiet longest" in doc
     assert doc.index('id="waits"') < doc.index('id="where"')
     code, _, doc = ask(kb, "GET", "/?lang=ar")
-    assert code == 200 and "أين ينتظر عملك" in doc and doc.count('dir="rtl"') == 1 and "⁨" in doc
+    assert code == 200 and "ما العالق" in doc and doc.count('dir="rtl"') == 1 and "⁨" in doc
     assert set(serve.LABELS["ar"]) == set(serve.LABELS["en"])
 
 
@@ -188,4 +188,4 @@ def test_the_command_prints_the_same(tmp_path):
     assert r["frees"]["you"]["needs"] == 2 and r["clock"]["open"]["total"] == 7
     text = subprocess.run([sys.executable, "-m", "knowledgebreeder.cli", "picture", "--file", str(p), "engines",
                            "--today", "2026-11-24"], capture_output=True, text=True, check=True).stdout
-    assert text.startswith("# Where your work waits") and "- Bakery shop: an oven (waits on you)" in text
+    assert text.startswith("# What's stuck") and "- Bakery shop: an oven (waits on you)" in text
