@@ -203,7 +203,7 @@ The same idea again, pointed at what you know. A plant is equipment tied by pipe
 hand-offs. What you know is thoughts tied by what they need, cause, belong to and contradict. `kb thoughts` keeps
 them in one private map, `work/thoughts.json`, and draws it as a city.
 
-**What goes in.** Your project cards, all of them as one subject ("My projects"). Every book the frame-outer has
+**What goes in.** Your project cards, all of them as one subject ("My projects"). Every book kb's book reader has
 framed, each its own subject. Your inbox items: posts, links and PDFs. kb reads the cards and books by rules every
 time a `kb thoughts` command runs. A model reads the inbox items when you ask it to.
 
@@ -233,7 +233,7 @@ kb thoughts city --out work/thoughts/city.html --lang ar
 
 You don't need the terminal for any of this. **Your map** on the kb serve page shows the numbers and has these parts:
 
-- a question box: **Find** is free and uses no model; **Ask a model** sends it to the model the frame-outer uses
+- a question box: **Find** is free and uses no model; **Ask a model** sends it to the model kb's book reader uses
 - the new ideas waiting for your yes, each with its two parents, and **Yes, keep it** or **No**
 - **Make new ideas**
 - **Open the city**, at `/city`
@@ -273,8 +273,13 @@ While kb is reading your inbox into the map, keeping or dropping an idea waits a
 - **Gaps** (`kb thoughts gaps`): inbox items waiting for a model, screenshots and voice notes waiting for a reader on
   this laptop, books not yet framed, thoughts that contradict each other, needs nothing on the map helps yet,
   subjects with one source only, thoughts joined to nothing, and marriages waiting for your yes.
-- **The city** (`kb thoughts city`): one HTML file, drawn like `kb picture town`. Each subject is a district, and a
-  building is taller the more it is joined. Pick a building, or its name in the list under its district, to read the
+- **The city** (`kb thoughts city`): one HTML file, drawn like `kb picture town`. It opens on the whole city: an
+  island per subject, a tower per source (a card, a book, an inbox item) that is taller with more thoughts, and glowing
+  arcs between subjects that share ideas, thicker with more joins. Beside it, **What your city says**: the keystone
+  thoughts most others are joined to, the bridges where two subjects meet most, the empty lots (needs nothing helps
+  yet), islands (subjects joined to no other), and what is new this week. All of it is counted from the map, with no
+  model. Pick an island to walk in: each source stands as its own block, small sources share one, and a building is
+  taller the more it is joined. Search shows every match in a list; pick one to go straight to it. Pick a building, or its name in the list under its district, to read the
   thought, where it came from, the source's own words and what it is joined to. The thoughts it is joined to light
   up. Find a thought by a word, or show one kind only. Marriages waiting for your yes are listed with the commands to
   approve or decline them, each with a Copy button. The page saves nothing itself. Each control has a line saying
@@ -884,7 +889,7 @@ folders, caches and code environments are skipped). It keeps none of it, sends n
 it to a model. Addresses lose the parts that look like keys (`token=`, `code=`, `key=` and the like) before they are
 shown. **Stop showing where I was** turns it off again.
 
-#### Where your work waits
+#### What's stuck
 
 Two small engines from operations research, worked out from your cards on the laptop. No model is asked, and nothing
 leaves the machine. They show on the page under the inbox, and in the terminal:
@@ -905,10 +910,10 @@ kb picture engines
 
 The math comes from the research "Mathematical Engines of Plan→T", carried over from a plant to your own work.
 
-#### Your books: the frame-outer
+#### Your books: kb's book reader
 
 kb has a crew: what comes in is routed to the agent that owns it (`knowledgebreeder/picture/crew.py`, plain rules,
-no model guessing). The first agent is the frame-outer. Give it a book title, in the Your books box, or as a line
+no model guessing). The first agent is the book reader. Give it a book title, in the Your books box, or as a line
 `book: Algorithms to Live By` sent to the inbox, and it gives back four things:
 
 1. the book's framework: its principles, each with what it says and how you would use it;
@@ -955,7 +960,7 @@ are never touched. After this pull request, run `kb serve --install` once to tur
 
 #### kb builds itself: Send to Claude
 
-The kb grows from your cards box keeps kb's own build list. Send to Claude hands it to Claude on GitHub: kb opens one
+The Ideas from your cards box keeps kb's own build list. Send to Claude hands it to Claude on GitHub: kb opens one
 issue in this repository with the lines not sent before and a request to `@claude`, and the workflow
 `.github/workflows/claude.yml` answers it. Claude builds the lines on a branch and opens a pull request. Nothing
 reaches kb until you merge it. Each line then shows its issue, and a second press sends only what was added since.

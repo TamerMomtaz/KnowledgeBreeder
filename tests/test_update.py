@@ -98,7 +98,9 @@ def test_the_page_offers_update_kb_and_a_menu_bar(tmp_path, monkeypatch):
         assert 'id="up-go"' not in doc                       # not checked yet: nothing to press
         bar = doc.split('<nav class="boxes"', 1)[1].split("</nav>", 1)[0]
         assert 'href="#all"' in bar and 'href="#inbox"' in bar and 'href="#lessons"' in bar
-        assert ">All<" in bar and "Your inbox" in _text(bar)
+        assert ">All boxes<" in bar and "Your inbox" in _text(bar)
+        first, more = bar.split('<details class="more">', 1)       # the boxes most days need first, the rest under More
+        assert 'href="#inbox"' in first and 'href="#lessons"' in more and 'href="#all"' in more and ">More</summary>" in more
         assert kb.check_update()["behind"] == 3
         doc = ask(kb, "GET", "/")[2]
         assert 'id="up-go"' in doc and "3 change(s) from GitHub" in doc and "Update kb" in doc
@@ -111,7 +113,7 @@ def test_the_page_offers_update_kb_and_a_menu_bar(tmp_path, monkeypatch):
         code, _, out = ask(kb, "POST", "/api/update", {"lang": "en"})
         assert code == 400 and "changed on this laptop" in json.loads(out)["error"]
         ar = ask(kb, "GET", "/?lang=ar")[2]
-        assert "الكل" in ar.split('<nav class="boxes"', 1)[1].split("</nav>", 1)[0]
+        assert "كل الصناديق" in ar.split('<nav class="boxes"', 1)[1].split("</nav>", 1)[0]
     finally:
         srv.shutdown()
         srv.server_close()

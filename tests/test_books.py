@@ -156,7 +156,7 @@ def test_the_page_frames_titles_with_the_paid_model_and_the_inbox_routes_book_li
         assert code == 200 and json.loads(out)["books"] == 1
         assert "Range" in [v["title"] for v in kb.shelf.read().values()]
         box = _boxes(ask(kb, "GET", "/?books=1")[2])
-        assert "Books: 1, sent to the frame-outer" in _text(box["inbox"])
+        assert "Books: 1, sent to Your books" in _text(box["inbox"])
         assert "Range" in _text(box["books"])
         ar = _boxes(ask(kb, "GET", "/?lang=ar")[2])["books"]
         assert "كتبك" in ar
