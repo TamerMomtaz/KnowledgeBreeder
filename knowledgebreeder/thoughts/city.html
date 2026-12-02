@@ -140,10 +140,60 @@ footer{margin-top:32px;color:var(--soft);font-size:.86rem;border-top:1px solid v
 .more h2{font-size:1.15rem;margin:28px 0 4px}
 .more ul{padding-inline-start:20px;margin:0}
 .more li{margin:8px 0;overflow-wrap:anywhere}
+.more details{border-top:1px solid var(--line);padding:8px 0}
+.more summary{cursor:pointer;font-weight:600;min-height:32px}
 .cmd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
 .cmd code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:.85rem;direction:ltr;unicode-bidi:isolate}
 .copy{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:3px 10px;min-height:32px;cursor:pointer;font-size:.85rem}
 .copy:hover{border-color:var(--accent);color:var(--accent)}
+/* the whole city: islands, towers, arcs, and what the city says */
+[hidden]{display:none!important}
+:root{--sky-a:#dfe8f3;--sky-b:#f4f1ea;--arc:#d08a12;--isle-ink:#1d2430}
+@media (prefers-color-scheme: dark){:root{--sky-a:#0a1020;--sky-b:#141c2a;--arc:#ffc94a;--isle-ink:#e8ecf2}}
+.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 12px;font-weight:600}
+.crumbs button{background:none;border:0;padding:4px 0;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.crumbs .sep{color:var(--soft)}
+.view{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.sky-box{background:linear-gradient(180deg,var(--sky-a),var(--sky-b) 78%);border:1px solid var(--line);border-radius:18px;padding:14px;overflow:hidden}
+svg.sky{width:100%;height:auto;display:block;max-height:78vh}
+.isle{cursor:pointer;outline:none;transition:transform .25s ease,opacity .2s}
+.isle .rf{fill:hsl(var(--hue) 55% 58%)}
+.isle .wl{fill:hsl(var(--hue) 22% 88%)} .isle .wr{fill:hsl(var(--hue) 18% 74%)}
+@media (prefers-color-scheme: dark){.isle .wl{fill:hsl(var(--hue) 20% 30%)} .isle .wr{fill:hsl(var(--hue) 18% 22%)} .isle .rf{fill:hsl(var(--hue) 60% 62%)}}
+.isle:hover,.isle:focus-visible{transform:translateY(-6px)}
+.isle:focus-visible .plate{stroke:var(--accent);stroke-width:3}
+.sky.hits .isle:not(.hit){opacity:.28}
+.arc{fill:none;stroke:var(--arc);stroke-linecap:round;opacity:.62;pointer-events:none;stroke-dasharray:2 9;animation:flow 2.6s linear infinite}
+
+@keyframes flow{to{stroke-dashoffset:-22}}
+.isle .wn{fill:none;stroke:var(--win);stroke-width:2.2;stroke-dasharray:3 4}
+.isle .wn.lit{stroke:var(--lit)}
+.isle-name{font-size:30px;font-weight:800;fill:var(--isle-ink);paint-order:stroke;stroke:var(--sky-b);stroke-width:5px;stroke-linejoin:round;pointer-events:none}
+.dlist{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.dlist button{width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid hsl(var(--hue) 55% 58%);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:44px}
+.dlist button:hover{border-color:var(--accent)}
+.dlist b{display:block}
+.dlist small{color:var(--soft)}
+.dlist .new{color:var(--tied);font-weight:600}
+.insights{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.insights h2{font-size:1.15rem;margin:0 0 4px}
+.insights h3{font-size:.95rem;margin:16px 0 6px}
+.insights ol,.insights ul{margin:0;padding-inline-start:20px}
+.insights li{margin:6px 0;overflow-wrap:anywhere}
+.insights .n{color:var(--soft);font-size:.85rem;margin-inline-start:6px;white-space:nowrap}
+.insights p{margin:10px 0 0}
+#found{margin:0 0 14px;padding:10px 12px 10px 32px;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:40vh;overflow:auto}
+html[dir="rtl"] #found{padding:10px 32px 10px 12px}
+#found li{margin:5px 0}
+#found .cap{list-style:none;margin-inline-start:-20px;color:var(--soft)}
+.hoods{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));grid-auto-flow:dense;gap:14px;align-items:start}
+.hood{background:var(--card);border:1px solid var(--line);border-top:4px solid hsl(var(--hue) 55% 58%);border-radius:12px;padding:10px 12px;min-width:0}
+.hood.wide{grid-column:span 2}
+.hood h3{font-size:.98rem;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+section.district{background:none;border:0;padding:0}
+section.district>h2{font-size:1.4rem;margin:0 0 2px}
+@media (max-width:980px){.view{grid-template-columns:minmax(0,1fr)}.hood.wide{grid-column:auto}}
+@media (prefers-reduced-motion: reduce){.arc{animation:none}.isle{transition:none}}
 </style>
 </head>
 <body>
@@ -158,6 +208,17 @@ footer{margin-top:32px;color:var(--soft);font-size:.86rem;border-top:1px solid v
     <button class="lang" id="lang" type="button"></button>
     <p class="explain"><span data-i18n="x_search"></span> <span data-i18n="x_role"></span> <span data-i18n="x_lang"></span></p>
   </div>
+  <ol id="found" hidden></ol>
+  <nav class="crumbs" id="crumbs" aria-label="where"></nav>
+  <section class="view" id="overview">
+    <div>
+      <p class="explain" data-i18n="x_city"></p>
+      <div class="sky-box"><!--__OVERVIEW__--></div>
+      <ul class="dlist" id="dlist"></ul>
+    </div>
+    <aside class="insights" id="insights"></aside>
+  </section>
+  <div id="inside" hidden>
   <ul class="legend">
     <li><svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><rect x="1" y="7" width="20" height="8" fill="var(--wall-r)"/></svg><span data-i18n="legend_infrastructure"></span></li>
     <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="4" y="9" width="10" height="8" fill="var(--wall-r)"/><path d="M3,9a6,6 0 0 1 12,0z" fill="#e2b45c"/></svg><span data-i18n="legend_resource"></span></li>
@@ -171,6 +232,7 @@ footer{margin-top:32px;color:var(--soft);font-size:.86rem;border-top:1px solid v
     <main class="city" id="city"><!--__DISTRICTS__--></main>
     <aside class="panel idle" id="panel" aria-live="polite"></aside>
   </div>
+  </div>
   <section class="more" id="marriages"></section>
   <section class="more" id="gaps"></section>
   <footer><span data-i18n="private"></span> <span id="made"></span></footer>
@@ -180,8 +242,27 @@ footer{margin-top:32px;color:var(--soft);font-size:.86rem;border-top:1px solid v
 (function(){
 "use strict";
 var D = JSON.parse(document.getElementById("data").textContent);
-var lang = D.lang, sel = null, focus = null;
+var lang = D.lang, sel = null, focus = null, cur = null;
 var city = document.getElementById("city"), panel = document.getElementById("panel");
+var sky = document.querySelector("svg.sky"), inside = document.getElementById("inside"), overview = document.getElementById("overview");
+function go(d, keep){
+  cur = (d === null || d === undefined || isNaN(d)) ? null : Number(d);
+  overview.hidden = cur !== null; inside.hidden = cur === null;
+  all("section.district").forEach(function(s){ s.hidden = Number(s.getAttribute("data-d")) !== cur; });
+  if (!keep && sel && D.where[sel] !== cur) select(null);
+  crumbs();
+  var h = cur === null ? "" : "#d" + cur;
+  if (location.hash !== h){ try { history.pushState(null, "", h || location.pathname + location.search); } catch (e) {} }
+  if (!keep) window.scrollTo(0, 0);
+}
+function crumbs(){
+  var c = document.getElementById("crumbs"); c.textContent = "";
+  if (cur === null){ c.appendChild(el("span", "", t("crumb_city"))); return; }
+  var b = el("button", "", t("crumb_city")); b.type = "button"; b.setAttribute("aria-label", t("back"));
+  b.addEventListener("click", function(){ go(null); });
+  c.appendChild(b); c.appendChild(el("span", "sep", "›")); c.appendChild(tx(subj(D.districts[cur].name)));
+}
+function fromHash(){ var m = /^#d(\d+)$/.exec(location.hash); go(m ? Number(m[1]) : null, true); }
 function t(k, vars){
   var s = (D.labels[lang] && D.labels[lang][k]) || D.labels.en[k] || k;
   if (vars) for (var v in vars) s = s.replace("{" + v + "}", "⁦" + String(vars[v]) + "⁩");
@@ -225,6 +306,7 @@ function paint(){
   });
 }
 function select(id, scroll){
+  if (id && D.where[id] !== undefined && D.where[id] !== cur) go(D.where[id], true);
   sel = id; renderPanel(); paint();
   document.body.classList.toggle("sheet", !!id);
   if (id && scroll){ var b = document.getElementById("b-" + id); if (b && b.scrollIntoView) b.scrollIntoView({block: "center"}); }
@@ -315,8 +397,10 @@ function gaps(){
   function block(key, items, make){
     if (!items.length) return;
     any = true;
-    s.appendChild(el("h3", "", t("g_" + key)));
-    var ul = el("ul"); items.forEach(function(it){ var li = el("li"); make(li, it); ul.appendChild(li); }); s.appendChild(ul);
+    var box = el("details"), sum = el("summary", "", t("g_" + key) + " (" + items.length + ")");
+    box.appendChild(sum);
+    var ul = el("ul"); items.forEach(function(it){ var li = el("li"); make(li, it); ul.appendChild(li); }); box.appendChild(ul);
+    s.appendChild(box);
   }
   var plain = function(li, x){ li.appendChild(tx(x)); };
   var one = function(li, x){ li.appendChild(jump(x.id)); };
@@ -329,16 +413,72 @@ function gaps(){
   block("alone", G.alone, one);
   if (!any) s.appendChild(el("p", "empty", t("none")));
 }
+function dlist(){
+  var ul = document.getElementById("dlist"); ul.textContent = "";
+  D.districts.forEach(function(d, n){
+    var b = el("button"); b.type = "button"; b.style.setProperty("--hue", getComputedStyle(document.querySelector('section.district[data-d="' + n + '"]')).getPropertyValue("--hue"));
+    var name = el("b"); name.appendChild(tx(subj(d.name))); b.appendChild(name);
+    b.appendChild(el("small", "", t("d_count", {n: d.n})));
+    var f = D.insights.fresh[d.name];
+    if (f){ b.appendChild(document.createTextNode(" · ")); b.appendChild(el("small", "new", t("d_new", {n: f}))); }
+    b.addEventListener("click", function(){ go(n); });
+    ul.appendChild(el("li")).appendChild(b);
+  });
+}
+function insights(){
+  var I = D.insights, s = document.getElementById("insights"), said = false; s.textContent = "";
+  s.appendChild(el("h2", "", t("i_h")));
+  function list(key, items, make, vars){
+    if (!items.length) return;
+    said = true; s.appendChild(el("h3", "", t(key, vars)));
+    var ol = el("ol"); items.forEach(function(x){ var li = el("li"); make(li, x); ol.appendChild(li); }); s.appendChild(ol);
+  }
+  list("i_keystones", I.keystones, function(li, x){ li.appendChild(jump(x.id)); li.appendChild(el("span", "n", t("i_joins", {n: x.n}))); });
+  list("i_bridges", I.bridges, function(li, x){
+    var b = el("b"); b.appendChild(tx(subj(x.a))); b.appendChild(document.createTextNode(" ↔ ")); b.appendChild(tx(subj(x.b)));
+    li.appendChild(b); li.appendChild(el("span", "n", t("i_joins", {n: x.n})));
+    var d = el("div", "why"); d.appendChild(jump(x.via)); li.appendChild(d);
+  });
+  list("i_lonely", I.lonely, function(li, id){ li.appendChild(jump(id)); }, {n: I.lonely_n});
+  list("i_islands", I.islands, function(li, name){
+    var a = el("a", "jump"); a.href = "#"; a.appendChild(tx(subj(name)));
+    a.addEventListener("click", function(e){ e.preventDefault(); go(D.districts.map(function(d){ return d.name; }).indexOf(name)); });
+    li.appendChild(a);
+  });
+  [["i_fresh", I.fresh_n], ["i_wed", I.waiting], ["i_contra", I.contradictions]].forEach(function(kv){
+    if (kv[1]){ said = true; s.appendChild(el("p", "", t(kv[0], {n: kv[1]}))); }
+  });
+  if (!said) s.appendChild(el("p", "empty", t("i_quiet")));
+}
+function found(hit){
+  var f = document.getElementById("found"); f.textContent = "";
+  if (hit === null){ f.hidden = true; return; }
+  f.hidden = false;
+  f.appendChild(el("li", "cap", hit.length ? t("found", {n: hit.length}) : t("found_none")));
+  hit.slice(0, 40).forEach(function(id){
+    var li = el("li"); li.appendChild(jump(id));
+    li.appendChild(el("span", "tag", subj(D.thoughts[id].subject))); f.appendChild(li);
+  });
+}
 function filter(){
   var q = document.getElementById("q").value.trim().toLowerCase(), r = document.getElementById("role").value;
-  if (!q && !r){ focus = null; all(".pick").forEach(function(p){ p.classList.remove("hide"); }); paint(); return; }
+  if (!q && !r){
+    focus = null; all(".pick").forEach(function(p){ p.classList.remove("hide"); });
+    if (sky){ sky.classList.remove("hits"); all(".isle", sky).forEach(function(i){ i.classList.remove("hit"); }); }
+    found(null); paint(); return;
+  }
   var hit = [];
   for (var id in D.thoughts){
     var c = D.thoughts[id];
     if ((!r || c.role === r) && (!q || (c.text + " " + c.subject + " " + c.source).toLowerCase().indexOf(q) >= 0)) hit.push(id);
   }
   all(".pick").forEach(function(p){ p.classList.toggle("hide", hit.indexOf(p.getAttribute("data-id")) < 0); });
-  focus = hit; paint();
+  focus = hit; found(hit); paint();
+  if (sky){
+    var lit = {}; hit.forEach(function(id){ lit[D.where[id]] = 1; });
+    sky.classList.add("hits");
+    all(".isle", sky).forEach(function(i){ i.classList.toggle("hit", !!lit[i.getAttribute("data-d")]); });
+  }
 }
 function words(){
   document.documentElement.lang = lang;
@@ -352,8 +492,15 @@ function words(){
   document.getElementById("lang").textContent = lang === "ar" ? "English" : "عربي";
   all("[data-i18n]").forEach(function(e){ e.textContent = t(e.getAttribute("data-i18n")); });
   all("[data-i18n-ph]").forEach(function(e){ e.placeholder = t(e.getAttribute("data-i18n-ph")); e.setAttribute("aria-label", e.placeholder); });
-  renderPanel(); marriages(); gaps(); paint();
+  renderPanel(); marriages(); gaps(); dlist(); insights(); crumbs(); paint();
 }
+if (sky){
+  sky.addEventListener("click", function(e){ var i = e.target.closest ? e.target.closest(".isle") : null; if (i) go(Number(i.getAttribute("data-d"))); });
+  sky.addEventListener("keydown", function(e){
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("isle")){ e.preventDefault(); go(Number(e.target.getAttribute("data-d"))); }
+  });
+}
+window.addEventListener("popstate", fromHash);
 city.addEventListener("click", function(e){
   var b = e.target.closest ? e.target.closest(".b, .pick") : null;
   if (b) select(b.getAttribute("data-id") === sel ? null : b.getAttribute("data-id"));
@@ -369,6 +516,7 @@ document.getElementById("q").addEventListener("input", filter);
 document.getElementById("role").addEventListener("change", filter);
 document.getElementById("lang").addEventListener("click", function(){ lang = lang === "ar" ? "en" : "ar"; words(); });
 words();
+fromHash();
 })();
 </script>
 </body>

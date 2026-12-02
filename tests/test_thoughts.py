@@ -309,3 +309,27 @@ def test_the_command_line(tmp_path, capsys):
     assert "2 thoughts in \"My projects\"" in out and "dropped by the check" in out
     saved = json.loads((tmp_path / "t.json").read_text(encoding="utf-8"))
     assert any(t["by"] == "model:local" for t in saved["thoughts"].values())
+
+
+def test_the_city_opens_on_islands_and_says_what_it_sees(tmp_path):
+    m = tk.Map(tmp_path / "t.json")
+    for sid, subject, n in (("card:a", tk.CARDS_SUBJECT, 4), ("card:b", tk.CARDS_SUBJECT, 1), ("card:c", tk.CARDS_SUBJECT, 1),
+                            ("inbox:x", "Marketing", 3), ("inbox:y", "Health", 2)):
+        m.add_source(sid, kind="card" if sid.startswith("card") else "inbox", title=sid.upper(), subject=subject, status="read")
+        for k in range(n):
+            m.add_thought(f"{sid} thought {k}", "need" if sid == "inbox:y" else "resource", subject, sid, sid, TODAY, "rules")
+    ids = {t["text"]: t["id"] for t in m.live().values()}
+    hub = ids["card:a thought 0"]
+    for other in ("inbox:x thought 0", "inbox:x thought 1", "card:a thought 1"):
+        m.add_link(hub, ids[other], "needs", "rules", TODAY, "")
+    blocks = city.hoods([t for t in m.live().values() if t["subject"] == tk.CARDS_SUBJECT])
+    assert [k for k, _ in blocks] == ["card:a", None] and len(blocks[1][1]) == 2      # the small cards share a block
+    i = city.insights(m, m.live(), m.degree(), TODAY)
+    assert i["keystones"][0] == {"id": hub, "n": 3}
+    assert i["bridges"] == [{"a": "Marketing", "b": tk.CARDS_SUBJECT, "n": 2, "via": hub}]
+    assert i["islands"] == ["Health"] and i["lonely_n"] == 2 and i["fresh_n"] == 11
+    page = city.build(m, TODAY, lang="en")
+    assert page.count('class="isle"') == 3 and page.count('class="arc"') == 1 and 'id="insights"' in page
+    assert page.count('class="district"') == 3 and page.count(" hidden>") >= 3            # inside an island, one at a time
+    data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', page, re.S).group(1))
+    assert data["where"][hub] == 0 and data["districts"][0] == {"name": tk.CARDS_SUBJECT, "n": 6}

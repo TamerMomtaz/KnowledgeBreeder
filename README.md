@@ -273,8 +273,13 @@ While kb is reading your inbox into the map, keeping or dropping an idea waits a
 - **Gaps** (`kb thoughts gaps`): inbox items waiting for a model, screenshots and voice notes waiting for a reader on
   this laptop, books not yet framed, thoughts that contradict each other, needs nothing on the map helps yet,
   subjects with one source only, thoughts joined to nothing, and marriages waiting for your yes.
-- **The city** (`kb thoughts city`): one HTML file, drawn like `kb picture town`. Each subject is a district, and a
-  building is taller the more it is joined. Pick a building, or its name in the list under its district, to read the
+- **The city** (`kb thoughts city`): one HTML file, drawn like `kb picture town`. It opens on the whole city: an
+  island per subject, a tower per source (a card, a book, an inbox item) that is taller with more thoughts, and glowing
+  arcs between subjects that share ideas, thicker with more joins. Beside it, **What your city says**: the keystone
+  thoughts most others are joined to, the bridges where two subjects meet most, the empty lots (needs nothing helps
+  yet), islands (subjects joined to no other), and what is new this week. All of it is counted from the map, with no
+  model. Pick an island to walk in: each source stands as its own block, small sources share one, and a building is
+  taller the more it is joined. Search shows every match in a list; pick one to go straight to it. Pick a building, or its name in the list under its district, to read the
   thought, where it came from, the source's own words and what it is joined to. The thoughts it is joined to light
   up. Find a thought by a word, or show one kind only. Marriages waiting for your yes are listed with the commands to
   approve or decline them, each with a Copy button. The page saves nothing itself. Each control has a line saying
