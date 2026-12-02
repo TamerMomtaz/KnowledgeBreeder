@@ -765,6 +765,8 @@ Ideas come on the phone, so the pages can be read and rated there too, with no c
 kb serve --open
 ```
 
+The page opens on **Today**: the few things that wait on you, the most pressing first, and each line opens its box. It lists dates that slipped or fall in the next 3 days, ideas and new lines to answer, new ideas on your map waiting for a yes or no, advice runs with pieces to tick, and needs on your cards that wait on you. It shows counts only, from what kb already holds, with no model. kb opens on Today the first time you come each day; after that it remembers the box you were on.
+
 `kb serve` shows every advice run as a list, newest first, with what you have recorded for each. Each run opens as
 the same page, but with a Save button where the commands were: ticks, the "none" box, your reason and your pick are
 recorded by kb as you press it, through the same rules as `kb picture rate` and `kb models pick`. Your changes to

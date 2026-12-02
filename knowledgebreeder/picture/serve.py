@@ -207,6 +207,15 @@ LABELS = {
         "i_k_weak": "weak spot", "i_k_part": "part to reuse", "i_k_strength": "strength",
         "ideas_kept": "Kept {n} ideas from {name}.",
         "map_h": "Your map",
+        "today_h": "Today", "today_note": "What waits on you, the most pressing first. Each line opens its box.",
+        "t_slipped": "Dates that slipped and are still open: {n}. First: {what}.",
+        "t_close": "Due in the next 3 days: {n}. First: {what}.",
+        "t_ideas": "Ideas from your files to answer: {n}. Each takes one tap.",
+        "t_wed": "New ideas on your map wait for your yes or no: {n}.",
+        "t_grow": "New lines from your cards to answer: {n}.",
+        "t_runs": "Advice runs with pieces to tick: {n}.",
+        "t_you": "Needs on your cards that wait on you: {n}.",
+        "t_start": "Start here", "t_clear": "Nothing waits on you today. Send kb a thought in Your inbox.",
         "map_note": "Everything kb has read (your cards, books and inbox) as one map of thoughts. Ask it a question, "
                     "say yes or no to new ideas it made by joining two of yours, or walk it as a city.",
         "map_empty": "The map holds no thought yet. It fills as kb reads your cards, books and inbox.",
@@ -430,6 +439,15 @@ LABELS = {
         "i_k_weak": "نقطة ضعف", "i_k_part": "جزء يُعاد استخدامه", "i_k_strength": "نقطة قوة",
         "ideas_kept": "حُفظت {n} فكرة من {name}.",
         "map_h": "خريطتك",
+        "today_h": "اليوم", "today_note": "ما ينتظرك، الأهم أولًا. كل سطر يفتح صندوقه.",
+        "t_slipped": "مواعيد فاتت وما زالت مفتوحة: {n}. أولها: {what}.",
+        "t_close": "مواعيد خلال 3 أيام: {n}. أولها: {what}.",
+        "t_ideas": "أفكار من ملفاتك تنتظر إجابتك: {n}. كل واحدة بضغطة.",
+        "t_wed": "أفكار جديدة على خريطتك تنتظر نعم أو لا: {n}.",
+        "t_grow": "أسطر جديدة من بطاقاتك تنتظر إجابتك: {n}.",
+        "t_runs": "جولات نصيحة فيها قطع تنتظر علاماتك: {n}.",
+        "t_you": "احتياجات على بطاقاتك تنتظرك: {n}.",
+        "t_start": "ابدأ هنا", "t_clear": "لا شيء ينتظرك اليوم. أرسل فكرة إلى kb في «صندوقك».",
         "map_note": "كل ما قرأه kb (بطاقاتك وكتبك وصندوقك) في خريطة أفكار واحدة. اسألها سؤالًا، وقل نعم أو لا لأفكار "
                     "جديدة صنعتها من ضمّ فكرتين من أفكارك، أو تجوّل فيها كمدينة.",
         "map_empty": "الخريطة لا تحمل أي فكرة بعد. تمتلئ كلما قرأ kb بطاقاتك وكتبك وصندوقك.",
@@ -669,6 +687,7 @@ ol.md li,ul.md li{margin:0 0 12px;overflow-wrap:anywhere}
 .days a{color:var(--accent);min-height:44px;display:inline-flex;align-items:center}
 .days a[aria-current]{color:var(--ink);font-weight:700;text-decoration:none}
 .eng h3{font-size:1.02rem;margin:16px 0 4px}
+.today-list{padding-inline-start:1.2em}.today-list li{margin:8px 0}.today-list a{color:var(--ink)}.today-list .first a{font-weight:700}.today .start{display:inline-block;margin-inline-end:8px;padding:1px 8px;border:1px solid var(--line);border-radius:3px;font-size:.85em;font-weight:700}
 .soon li.missed .when{color:var(--warn);font-weight:700}
 .soon li.deadline .when{font-weight:700}
 .soon .c{display:block;font-weight:700}
@@ -967,6 +986,9 @@ if (bar){
   var fromHash = function(jump){
     var h = decodeURIComponent(location.hash.slice(1));
     if (h === "all" || ids.indexOf(h) >= 0){ keep(h); show(h, jump); return; }
+    var day = new Date().toDateString(), seen = null;
+    try { seen = localStorage.getItem("kb-day"); localStorage.setItem("kb-day", day); } catch (e) {}
+    if (seen !== day && ids.indexOf("today") >= 0){ show("today", false); return; }
     var k = kept();
     show(k === "all" || ids.indexOf(k) >= 0 ? k : ids[0], false);
   };
@@ -1563,6 +1585,28 @@ def map_found_html(r: dict, lang: str) -> str:
     return out
 
 
+TODAY_ORDER = (("slipped", "soon"), ("close", "soon"), ("ideas", "ideas"), ("wed", "map"), ("grow", "grow"),
+               ("runs", "runs"), ("you", "waits"))
+
+
+def today_box(lang: str, t: dict, show: int = 5) -> str:
+    """Today, first on the page: what waits on you, most pressing first, each line a link to its box. Counts only,
+    worked out from what kb already holds; no model."""
+    rows = []
+    for key, box in TODAY_ORDER:
+        n = t.get(key) or 0
+        if not n:
+            continue
+        text = _t(lang, "t_" + key, n=n, what=t.get(key + "_what") or "")   # _t isolates each value in Arabic
+        rows.append(f'<li><a href="#{box}" data-go="{box}"><bdi>{_e(text)}</bdi></a></li>')
+    head = (f'<section class="box today" id="today"><h2>{_e(_t(lang, "today_h"))}</h2>'
+            f'<p class="soft small">{_e(_t(lang, "today_note"))}</p>')
+    if not rows:
+        return head + f'<p>{_e(_t(lang, "t_clear"))} <a href="#inbox" data-go="inbox">{_e(_t(lang, "inbox_h"))}</a></p></section>'
+    first = rows[0].replace("<li>", f'<li class="first"><span class="start">{_e(_t(lang, "t_start"))}</span>', 1)
+    return head + f'<ol class="today-list">{first}{"".join(rows[1:show])}</ol></section>'
+
+
 def map_box(lang: str, m, who: str | None, problem: str | None, busy: str | None) -> str:
     """Your map: the numbers, a question to ask it, the new ideas waiting for your yes, and the city."""
     from ..thoughts import read as tk_read
@@ -1868,14 +1912,15 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
           ask: str | None = None, where: str | None = None, waits: str | None = None, soon: str | None = None,
           nudges: str | None = None, grows: str | None = None, ideas_html: str | None = None,
           books_html: str | None = None, update: dict | None = None, mapped: dict | None = None,
-          map_html: str | None = None) -> str:
+          map_html: str | None = None, today_t: dict | None = None) -> str:
     """The first page: your inbox, every advice run, newest first, with what you have recorded, and your lessons."""
     lang = lang if lang in LABELS else "en"
     runs = query.runs(log, task="advise", limit=limit) if log else []
     seen = verdicts(log) if log else {}
-    items = []
+    items, to_tick = [], 0
     for r in runs:
         v = seen.get(r["id"], {"answers": 0, "rated": 0, "picked": None})
+        to_tick += bool(v["answers"]) and v["rated"] < v["answers"]
         if r["status"] == "failed" and not v["answers"]:
             state, cls = _t(lang, "failed"), "state"
         elif not v["answers"]:
@@ -1906,11 +1951,12 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
     # Wide like the advice page: the inbox takes the wide column, runs and lessons the narrow one. On a phone it is one
     # column, inbox first. Without an inbox the runs take the wide column.
     # The Ask kb box comes first in the narrow column: the buttons for what used to need the terminal.
+    first = today_box(lang, {**today_t, "runs": to_tick}) if today_t is not None else ""
     if box is not None:
-        main = (soon or "") + inbox_html(box, lang, got, mapped=mapped) + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
+        main = first + (soon or "") + inbox_html(box, lang, got, mapped=mapped) + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
         side = (ask or "") + (nudges or "") + runs_box + lessons_box
     else:
-        main = (soon or "") + runs_box + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
+        main = first + (soon or "") + runs_box + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
         side = (ask or "") + (nudges or "") + lessons_box
     blob = json.dumps({**{k: LABELS[lang][k] for k in keys}, "lang": lang, "short": SHORT_NOTE, "max_file": inb.MAX_FILE},
                       ensure_ascii=False).replace("<", "\\u003c")
@@ -2141,6 +2187,39 @@ class Kb:
         if j.get("status") == "running" and str(j.get("kind", "")).startswith("map-"):
             return j["kind"]
         return None
+
+    def today_state(self) -> dict:
+        """The counts the Today box shows, each read from the box it comes from. A part that fails is left out."""
+        t: dict = {}
+        try:
+            rows = self.soon()
+            slipped = [r for r in rows if r["kind"] == "missed"]
+            close = [r for r in rows if r["kind"] != "missed" and 0 <= r["days"] <= 3]
+            for key, got in (("slipped", slipped), ("close", close)):
+                if got:
+                    t[key], t[key + "_what"] = len(got), got[0]["what"]
+        except (ValueError, KeyError, OSError):
+            traceback.print_exc()
+        v = self.ideas_view()
+        if v:
+            t["ideas"] = v["new"]
+        try:
+            if self.map_file.exists():
+                from ..thoughts import store as tk
+                t["wed"] = len(tk.gaps(tk.Map(self.map_file))["marriages"])
+        except (ValueError, KeyError, OSError):
+            traceback.print_exc()
+        try:
+            from . import Picture
+            if self.picture.exists():
+                groups = grow.sort(grow.lines(Picture.load(self.picture).cards), self.grow_marks.all())
+                t["grow"] = len(groups["new"])
+                w = self.waits()
+                if w and w["frees"]["you"]:
+                    t["you"] = w["frees"]["you"]["needs"]
+        except (ValueError, KeyError, OSError):
+            traceback.print_exc()
+        return t
 
     def map_html(self, lang: str) -> str:
         from ..thoughts import store as tk
@@ -2448,7 +2527,8 @@ class Handler(BaseHTTPRequestHandler):
                                  soon=self.kb.soon_html(lang), nudges=self.kb.nudge_html(lang),
                                  grows=self.kb.grow_html(lang), ideas_html=self.kb.ideas_html(lang),
                                  books_html=self.kb.books_html(lang), update=self.kb.update_state,
-                                 mapped=self.kb.mapped(), map_html=self.kb.map_html(lang))
+                                 mapped=self.kb.mapped(), map_html=self.kb.map_html(lang),
+                                 today_t=self.kb.today_state())
                 finally:
                     if log:
                         log.close()
