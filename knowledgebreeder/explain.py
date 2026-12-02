@@ -23,7 +23,8 @@ TEXT = {
             "picture of your work."),
             ("Send kb everything. Paste, attach or record in Your inbox. On the phone, press Share in any app and "
             "pick kb."),
-            "Read the top of the page. Coming up and Where your work waits come from your cards, with no model.",
+            ("Start with Today: what waits on you, the most pressing first. Coming up and Where your work waits come "
+            "from your cards, with no model."),
             ("Ask for advice. Then open the run, tick what you would act on, and pick the better answer. Your ticks "
             "teach kb which model to trust."),
             "Turn on phone reminders, so kb tells you before a deadline.",
@@ -40,6 +41,10 @@ TEXT = {
             "Press Save. Each answer is saved once. Your ticks rank the models and fill your level.",
         ],
         "boxes": {
+            "today": {
+                "what": "The few things that wait on you right now, gathered from the other boxes: dates that slipped or are close, ideas and new lines to answer, new ideas on your map, advice to tick, and needs that wait on you.",
+                "how": "Press a line to open its box. The first line is where to start. kb opens on this box the first time you come each day. Counts only, no model.",
+            },
             "soon": {
                 "what": "The dates written on your cards, and the closing dates of chances kb found in your inbox, "
                         "nearest first.",
@@ -166,7 +171,8 @@ TEXT = {
         "steps": [
             "أضف بطاقاتك. في «اسأل kb» اضغط «أضف بطاقات من ملف» واختر ملف البطاقات. يحفظها kb صورةً لعملك.",
             "أرسل كل شيء إلى kb. الصق أو أرفق أو سجّل في «صندوقك». على الهاتف، اضغط «مشاركة» في أي تطبيق واختر kb.",
-            "اقرأ أعلى الصفحة. «قريبًا» و«أين ينتظر عملك» محسوبان من بطاقاتك دون أي نموذج.",
+            ("ابدأ بـ«اليوم»: ما ينتظرك، الأهم أولًا. «قريبًا» و«أين ينتظر عملك» محسوبان من بطاقاتك دون أي "
+            "نموذج."),
             ("اطلب نصيحة. ثم افتح التشغيل، وضع علامة على ما ستعمل به، واختر الإجابة الأفضل. علاماتك تعلّم kb بأي "
             "نموذج يثق."),
             "شغّل تذكيرات الهاتف، ليخبرك kb قبل كل موعد نهائي.",
@@ -181,6 +187,10 @@ TEXT = {
             "اضغط «حفظ». تُحفظ كل إجابة مرة واحدة. علاماتك ترتّب النماذج وتملأ مستواك.",
         ],
         "boxes": {
+            "today": {
+                "what": "الأشياء القليلة التي تنتظرك الآن، مجموعة من الصناديق الأخرى: مواعيد فاتت أو اقتربت، وأفكار وأسطر جديدة تنتظر إجابتك، وأفكار جديدة على خريطتك، ونصائح تنتظر علاماتك، واحتياجات تنتظرك.",
+                "how": "اضغط سطرًا ليفتح صندوقه. السطر الأول هو حيث تبدأ. يفتح kb على هذا الصندوق أول مرة تأتي فيها كل يوم. أعداد فقط، بلا نموذج.",
+            },
             "soon": {
                 "what": "التواريخ المكتوبة على بطاقاتك، ومواعيد إغلاق الفرص التي وجدها kb في صندوقك، الأقرب أولًا.",
                 "how": "السطر المكتوب فيه «فات موعده» موعد نهائي مرّ والأمر ما زال مفتوحًا. لا شيء تضغطه هنا. لتضيف "
