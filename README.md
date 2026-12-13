@@ -851,7 +851,13 @@ paid models cost today (from the run log) to what this run will likely cost: the
 has cost so far, or before its first run the most it could cost. A paid model that would go over the cap waits for
 tomorrow. The cap is `"daily_cap"` in the models file, $1 until you change it with `kb keys cap` and the dollars. A
 model without a known price is left out, because kb cannot keep it under the cap; add `price_in` and `price_out`
-(dollars per million tokens) to its entry. Lines that are private never go to a model off this laptop, as on the
+(dollars per million tokens) to its entry. The cap holds during a job too, not only at its start: every job the page
+starts (advice, framing books, asking or marrying the map) runs with `--within-cap`, so before each paid answer kb
+adds what was spent today to the most that answer could cost, and stops cleanly when it could pass the cap. Books not
+yet framed keep waiting for another day. A paid answer that fails (not JSON twice, or no text) still counts, and one
+whose size the model does not report counts at its most. If kb cannot read its run log, it asks only the models on
+this laptop and says so. A run you type yourself with `--allow` is your own yes, so it is not held unless you add
+`--within-cap`. Lines that are private never go to a model off this laptop, as on the
 command line. The scout asks once for every item in your inbox, so it stays on this laptop's models. The Ask kb box
 shows which models a press would ask, what paid models cost today, and why any model is left out. One job runs at a
 time; you can leave the page while it works, and it shows the result in one sentence when you come back.
@@ -957,6 +963,20 @@ reloads on the new code. The page asks GitHub each time you open it (at most onc
 up as soon as a pull request is merged. `kb update` does the same by hand. It only fast-forwards kb's own folder to GitHub's main: if
 you changed kb's files yourself or the folder is on another branch, it stops and says so. Your cards, `work/` and keys
 are never touched. After this pull request, run `kb serve --install` once to turn the nightly update on.
+
+#### Your feed: cards Claude writes for you, pulled in every night
+
+You should never have to find things and carry them to kb. Claude reads your work where it lives (your repositories,
+Drive, mail, Slack, ClickUp) and writes PROJECT CARD files into a private repository of yours, `kb-feed`, in its folder
+`cards/`. Every night, right after the update, `kb update` pulls the files it has not seen yet and adds each one to
+your picture through the same merge as Add cards: nothing is overwritten, an older card is kept in its history, and a
+copy of each file is kept in `work/cards`. `kb feed` does the same by hand. What kb has pulled is kept in
+`work/feed.json`, so a file is added once, and again only when Claude changes it.
+
+It reads with the GitHub key kb keeps for Send to Claude (`kb keys add github`). That key must be allowed to read the
+feed: on GitHub, open the key's settings and add the `kb-feed` repository with Contents: read only. The feed is
+`kb-feed` in the key owner's account, or the repository `KB_FEED` names. kb only reads it, and never copies its cards
+into this public repository.
 
 #### kb builds itself: Send to Claude
 

@@ -100,6 +100,10 @@ LABELS = {
         "o_no_sdk": "it needs the Anthropic SDK. On the laptop: {cmd}",
         "o_cap_zero": "your daily cap is $0. On the laptop: {cmd}",
         "o_over_cap": "it would pass today's cap, so kb asks it again tomorrow",
+        "o_log_unreadable": "kb cannot read its run log, so it cannot tell what was spent today",
+        "ask_unreadable": "kb cannot read its run log, so it cannot tell what paid models cost today. Until it can, "
+                          "it asks only the models on this laptop.",
+        "j_frame_stopped": "kb stopped before the next paid answer, because it could pass today's cap of {cap}.",
         "ask_cards": "Your picture: {n} cards.", "ask_no_picture": "No cards yet. Add a cards file here.",
         "b_advise": "Ask for advice", "b_scout": "Find chances in my inbox", "b_cards": "Add cards from a file",
         "l_check": "Check my picture", "l_chances": "See chances ({n} open)",
@@ -333,6 +337,10 @@ LABELS = {
         "o_no_sdk": "يحتاج Anthropic SDK. على اللابتوب: {cmd}",
         "o_cap_zero": "سقفك اليومي صفر. على اللابتوب: {cmd}",
         "o_over_cap": "سيتجاوز سقف اليوم، فيسأله kb مجددًا غدًا",
+        "o_log_unreadable": "لا يستطيع kb قراءة سجل التشغيل، فلا يعرف كم أُنفق اليوم",
+        "ask_unreadable": "لا يستطيع kb قراءة سجل التشغيل، فلا يعرف كم كلّفت النماذج المدفوعة اليوم. "
+                          "إلى أن يستطيع، يسأل نماذج هذا اللابتوب فقط.",
+        "j_frame_stopped": "توقف kb قبل الإجابة المدفوعة التالية، لأنها قد تتجاوز سقف اليوم {cap}.",
         "ask_cards": "صورتك: {n} بطاقة.", "ask_no_picture": "لا بطاقات بعد. أضف ملف بطاقات من هنا.",
         "b_advise": "اطلب نصيحة", "b_scout": "ابحث عن فرص في صندوقي", "b_cards": "أضف بطاقات من ملف",
         "l_check": "افحص صورتي", "l_chances": "الفرص (المفتوحة: {n})",
@@ -1211,6 +1219,8 @@ def job_say(state: dict, lang: str) -> dict:
             say, cls = _t(lang, "j_frame_done", n=len(ok)), "kept"
         else:
             say, cls = _t(lang, "j_frame_none", e=bad[0].get("error", "?") if bad else "?"), "err"
+        if r.get("stopped"):
+            say += " " + _t(lang, "j_frame_stopped", cap=_dollars(r["stopped"].get("cap") or 0))
         if r.get("left"):
             say += " " + _t(lang, "j_frame_left", n=r["left"])
         out.update(say=say, cls=cls, link="#books", link_text=_t(lang, "books_h"))
@@ -1278,7 +1288,9 @@ def ask_html(lang: str, cards: int | None, chosen: dict, job: dict, open_chances
         facts.append(_e(_t(lang, "ask_no_models", e=chosen.get("problem") or "?")))
     if paid:
         facts.append(_fill(lang, "ask_paid", names=_ltr(", ".join(paid))))
-    if paid or out:
+    if chosen.get("unreadable"):
+        facts.append(_e(_t(lang, "ask_unreadable")))
+    elif paid or out:
         facts.append(_fill(lang, "ask_spent", s=_ltr(_dollars(chosen["spent"])), cap=_ltr(_dollars(chosen["cap"]))))
     if out:
         named = [f"{_ltr(n)} ({_fill(lang, 'o_' + why, cmd=_ltr(_FIX.get(why, '').format(name=n), code=True))})"
@@ -2258,7 +2270,7 @@ class Kb:
         rest = ["ask", q] if what == "ask" else ["marry", "--pairs", 3]
         argv = actions.cli("thoughts", *rest, "--model", who[0], "--json", "--map", self.map_file, "--file", self.picture,
                            "--inbox", self.inbox.root, "--books", self.shelf.folder, "--models-file", self.models,
-                           "--runlog", self.runlog, "--private", self.private, "--lang", lang,
+                           "--runlog", self.runlog, "--private", self.private, "--lang", lang, "--within-cap",
                            *(["--allow", ",".join(allow)] if allow else []), *day)
         try:
             return self.jobs.start(f"map-{what}", argv, models=who)
@@ -2300,7 +2312,8 @@ class Kb:
         more += ["--deep"] if picks and picks.get("deep") else []
         argv = actions.cli("books", "frame", "--books", self.shelf.folder, "--file", self.picture, "--models-file",
                            self.models, "--runlog", self.runlog, "--private", self.private, "--model", who[0],
-                           *more, "--lang", lang, "--json", *(["--allow", ",".join(allow)] if allow else []), *day)
+                           *more, "--lang", lang, "--json", "--within-cap",
+                           *(["--allow", ",".join(allow)] if allow else []), *day)
         try:
             return self.jobs.start("frame", argv, models=[*who, *([judge] if names and judge else [])])
         except actions.Busy:

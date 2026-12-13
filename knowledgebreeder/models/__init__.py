@@ -21,10 +21,11 @@ environment at the moment of the call. It is never written to a file or a log.
     obj, answer = models.ask_json(book.get("key"), "...", "...", allow={"key"})
 """
 
-from .client import (HERE, NETWORK, OUTSIDE, Answer, ModelError, Refused, allowed, ask, ask_json, gate, offered,
-                     place)
+from .client import (HERE, NETWORK, OUTSIDE, Answer, CapReached, ModelError, Purse, Refused, allowed, ask, ask_json,
+                     cost_of, gate, offered, place, within, worst)
 from .config import DEFAULT_PATH, Book, Model, example, load
 from .replies import json_from
 
-__all__ = ["Answer", "Book", "DEFAULT_PATH", "HERE", "Model", "ModelError", "NETWORK", "OUTSIDE", "Refused",
-           "allowed", "ask", "ask_json", "example", "gate", "json_from", "load", "offered", "place"]
+__all__ = ["Answer", "Book", "CapReached", "DEFAULT_PATH", "HERE", "Model", "ModelError", "NETWORK", "OUTSIDE", "Purse",
+           "Refused", "allowed", "ask", "ask_json", "cost_of", "example", "gate", "json_from", "load", "offered", "place",
+           "within", "worst"]
