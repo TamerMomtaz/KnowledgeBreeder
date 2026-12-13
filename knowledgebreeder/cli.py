@@ -273,7 +273,14 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--install", action="store_true",
                     help="start kb serve by itself at every login (a systemd user service), and now")
     sv.add_argument("--uninstall", action="store_true", help="stop kb serve starting by itself")
-    sub.add_parser("update", help="bring new kb code down from GitHub and restart kb serve (runs every night by itself)")
+    up = sub.add_parser("update", help="bring new kb code down from GitHub and restart kb serve, then pull your feed "
+                                       "(runs every night by itself)")
+    fd = sub.add_parser("feed", help="add the cards Claude wrote for you in your private kb-feed repository "
+                                     "(runs every night with kb update)")
+    for x in (up, fd):
+        x.add_argument("--file", default=os.environ.get("KB_PICTURE", "work/picture.json"), help="the picture")
+        x.add_argument("--cards", default=os.environ.get("KB_CARDS", "work/cards"), help="where copies of cards files go")
+        x.add_argument("--today")
     ib = sub.add_parser("inbox", help="what you sent from the phone: posts, links, screenshots, files, voice notes")
     ib.add_argument("action", nargs="?", choices=["list", "add", "show"], default="list",
                     help="list (the default), add files from this laptop, or show one item")
@@ -384,12 +391,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "update":
         from . import update
+        code = 0
         try:
             print("\n".join(update.by_hand()))
         except update.UpdateError as e:
             print(f"error: {e}", file=sys.stderr)
-            return 2
-        return 0
+            code = 2
+        return _feed(a) or code                                # the feed is pulled even when there is no new code
+    if a.cmd == "feed":
+        return _feed(a)
     if a.cmd != "serve":                                     # kb serve reads the keys file again for every job
         from . import keys
         keys.fill()
@@ -459,6 +469,22 @@ def main(argv: list[str] | None = None) -> int:
                 print("logged:", sb.log(res, a.log, a.label, a.note))
     except KeyError as e:
         print(f"error: {e.args[0]}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def _feed(a) -> int:
+    """Pull the cards Claude wrote in your private feed into the picture. Never stops kb update."""
+    from datetime import date
+    from . import keys
+    from .picture import feed, handoff
+    today = date.fromisoformat(a.today) if a.today else date.today()
+    token = keys.load().get(handoff.KEY) or os.environ.get(handoff.KEY)
+    seen = os.path.join(os.path.dirname(os.path.abspath(a.file)), "feed.json")
+    try:
+        print("\n".join(feed.say(feed.pull(a.file, a.cards, seen, token, today))))
+    except feed.FeedError as e:
+        print(f"error: your feed: {e}", file=sys.stderr)
         return 2
     return 0
 

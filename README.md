@@ -964,6 +964,20 @@ up as soon as a pull request is merged. `kb update` does the same by hand. It on
 you changed kb's files yourself or the folder is on another branch, it stops and says so. Your cards, `work/` and keys
 are never touched. After this pull request, run `kb serve --install` once to turn the nightly update on.
 
+#### Your feed: cards Claude writes for you, pulled in every night
+
+You should never have to find things and carry them to kb. Claude reads your work where it lives (your repositories,
+Drive, mail, Slack, ClickUp) and writes PROJECT CARD files into a private repository of yours, `kb-feed`, in its folder
+`cards/`. Every night, right after the update, `kb update` pulls the files it has not seen yet and adds each one to
+your picture through the same merge as Add cards: nothing is overwritten, an older card is kept in its history, and a
+copy of each file is kept in `work/cards`. `kb feed` does the same by hand. What kb has pulled is kept in
+`work/feed.json`, so a file is added once, and again only when Claude changes it.
+
+It reads with the GitHub key kb keeps for Send to Claude (`kb keys add github`). That key must be allowed to read the
+feed: on GitHub, open the key's settings and add the `kb-feed` repository with Contents: read only. The feed is
+`kb-feed` in the key owner's account, or the repository `KB_FEED` names. kb only reads it, and never copies its cards
+into this public repository.
+
 #### kb builds itself: Send to Claude
 
 The Ideas from your cards box keeps kb's own build list. Send to Claude hands it to Claude on GitHub: kb opens one
