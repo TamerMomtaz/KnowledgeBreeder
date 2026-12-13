@@ -47,8 +47,13 @@ class Busy(Exception):
     """A job is running already."""
 
 
+class Unreadable(Exception):
+    """The run log is there but kb cannot read it, so it cannot know what was spent today."""
+
+
 def spent(runlog: str | Path, day: date) -> float:
-    """Dollars the models off this laptop cost on this day (the laptop's own day), from the run log."""
+    """Dollars the models off this laptop cost on this day (the laptop's own day), from the run log. No run log yet
+    is $0. A run log kb cannot read raises Unreadable: an unknown spend is never counted as nothing (audit R2-03)."""
     if not Path(runlog).exists():
         return 0.0
     start = datetime.combine(day, clock.min).astimezone()
@@ -60,8 +65,9 @@ def spent(runlog: str | Path, day: date) -> float:
                               (lo, hi)).fetchall()
         finally:
             db.close()
-    except sqlite3.Error:
-        return 0.0
+    except sqlite3.Error as e:
+        raise Unreadable(f"kb cannot read its run log {runlog} ({e}), so it cannot tell what paid models cost "
+                         f"today. Until it can, the page asks only the models on this laptop.") from None
     total = 0.0
     for cost, meta in rows:
         try:
@@ -108,8 +114,12 @@ def choose(models_file: str | Path, runlog: str | Path, day: date, keys_file: st
     here = [m.name for m in order if models.allowed(m)]
     paid: list[str] = []
     out: list[tuple[str, str]] = []
-    total = spent(runlog, day)
-    room = book.cap - total
+    unreadable = None
+    try:
+        total: float | None = spent(runlog, day)
+    except Unreadable as e:
+        total, unreadable = None, str(e)
+    room = book.cap - (total or 0.0)
     for m in order:
         if m.name in here:
             continue
@@ -123,6 +133,8 @@ def choose(models_file: str | Path, runlog: str | Path, day: date, keys_file: st
             out.append((m.name, "no_sdk"))
         elif book.cap <= 0:
             out.append((m.name, "cap_zero"))
+        elif unreadable:
+            out.append((m.name, "log_unreadable"))
         elif likely(m, runlog) > room:
             out.append((m.name, "over_cap"))
         else:
@@ -130,7 +142,18 @@ def choose(models_file: str | Path, runlog: str | Path, day: date, keys_file: st
             room -= likely(m, runlog)
     problem = None if here or paid else (f"{models_file} names no model yet." if not book.models else
                                          "no model in it can be asked now.")
-    return {"here": here, "paid": paid, "out": out, "spent": total, "cap": book.cap, "problem": problem}
+    return {"here": here, "paid": paid, "out": out, "spent": total, "cap": book.cap, "problem": problem,
+            "unreadable": unreadable}
+
+
+def purse(models_file: str | Path, runlog: str | Path, day: date) -> models.Purse:
+    """What a page job may still spend today: the cap less today's spend. A run log kb cannot read leaves nothing."""
+    cap = models.load(models_file).cap
+    try:
+        room = cap - spent(runlog, day)
+    except Unreadable:
+        room = 0.0
+    return models.Purse(room=max(round(room, 6), 0.0), cap=cap)
 
 
 def cli(*args) -> list[str]:
@@ -143,7 +166,7 @@ def advise_argv(kb, names: list[str], lang: str = "en", allow: list[str] | None 
     let = ["--allow", ",".join(allow)] if allow else []
     return cli("picture", "--file", kb.picture, "advise", "--models", ",".join(names), "--models-file", kb.models,
                "--runlog", kb.runlog, "--lessons", kb.lessons, "--private", kb.private, "--lang", lang, "--json",
-               *let, *day)
+               "--within-cap", *let, *day)
 
 
 def scout_argv(kb, name: str) -> list[str]:

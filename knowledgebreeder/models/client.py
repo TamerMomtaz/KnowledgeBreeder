@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import ipaddress
 import json
+from contextlib import contextmanager
 import os
 import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Iterable
+from typing import Any, Iterable, Iterator
 from urllib.parse import urlsplit
 
 from .config import Model
@@ -26,6 +27,51 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 class ModelError(Exception):
     """The model could not be asked, or gave nothing usable."""
+
+    cost: float | None = None       # set when the model answered (and was paid) before the call failed
+
+
+class CapReached(ModelError):
+    """The next paid call could pass today's cap, so it was not made. Nothing was sent."""
+
+
+@dataclass
+class Purse:
+    """What a run may still spend on models off this laptop today. ``room`` is the cap less what the run log says
+    was spent today. Before each paid call the call's worst case is checked against what is left; after it, the
+    call's cost (its worst case when the model does not say how many tokens it used) is taken off."""
+    room: float
+    spent: float = 0.0
+    cap: float | None = None
+
+    def left(self) -> float:
+        return round(self.room - self.spent, 6)
+
+
+_purse: Purse | None = None
+
+
+@contextmanager
+def within(purse: Purse | None) -> Iterator[Purse | None]:
+    """Every paid call made inside this block is held to the purse. With None, nothing is held (the terminal's own
+    --allow runs, where you said yes to that model for that run)."""
+    global _purse
+    before, _purse = _purse, purse
+    try:
+        yield purse
+    finally:
+        _purse = before
+
+
+def worst(m: Model, chars: int) -> float:
+    """The most one call could cost: the prompt at about three characters a token, and a full answer."""
+    if m.price_in is None or m.price_out is None:
+        return 0.0
+    return round((chars / 3 * m.price_in + m.max_tokens * m.price_out) / 1_000_000, 6)
+
+
+def _held(m: Model, where: str) -> bool:
+    return _purse is not None and where != HERE and m.price_in is not None and m.price_out is not None
 
 
 class Refused(Exception):
@@ -162,7 +208,13 @@ def offered(m: Model, allow: Iterable[str] = ()) -> list[str]:
 
 def _openai(m: Model, where: str, system: str, user: str) -> tuple[str, str, int | None, int | None, list[str]]:
     body = {"model": m.model, "stream": False,
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}], **m.extra}
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if where != HERE and not {"max_tokens", "max_completion_tokens"} & set(m.extra):
+        # an answer off this laptop has a ceiling, so a call's worst case is known. OpenAI's own API takes only the
+        # newer name; the others that speak its protocol (DeepSeek, Kimi, Gemini) take max_tokens.
+        host = place(m.url)[0]
+        body["max_completion_tokens" if host == "api.openai.com" else "max_tokens"] = m.max_tokens
+    body.update(m.extra)
     out = _http(m, where, "/chat/completions", body)
     try:
         choice = out["choices"][0]
@@ -236,18 +288,29 @@ def ask(m: Model, system: str, user: str, *, allow: Iterable[str] = (), sending:
     """One question, one answer. ``sending`` says in plain words what the prompt holds, for the refusal."""
     chars = len(system) + len(user)
     host, where = gate(m, allow, chars, sending)
+    if _held(m, where) and worst(m, chars) > _purse.left():
+        raise CapReached(f"kb stopped before asking '{m.name}' again: one more answer could cost up to "
+                         f"${worst(m, chars):.2f}, and ${max(_purse.left(), 0):.2f} of today's cap is left. "
+                         f"Nothing more was sent. It can go on tomorrow, or after you raise the cap.")
     t0 = time.perf_counter()
     call = _anthropic if m.protocol == "anthropic" else _openai
     text, model, tin, tout, warnings = call(m, where, system, user)
     ms = round((time.perf_counter() - t0) * 1000, 1)
-    if not text.strip():
-        raise ModelError(f"'{m.name}' returned no text.")
-    if tin and chars / tin > 10:
-        warnings.append(f"the runtime counted {tin:,} tokens for a prompt of {chars:,} characters. "
-                        f"It may have cut the prompt to fit its context window.")
     cost = None
     if m.price_in is not None and m.price_out is not None and tin is not None and tout is not None:
         cost = round((tin * m.price_in + tout * m.price_out) / 1_000_000, 6)
+    elif m.price_in is not None and m.price_out is not None and where != HERE:
+        cost = worst(m, chars)                      # a paid answer that does not say its size still costs money
+        warnings.append("the model did not say how many tokens it used, so kb counted this answer at its worst case")
+    if _held(m, where):
+        _purse.spent = round(_purse.spent + (cost or 0.0), 6)
+    if not text.strip():
+        e = ModelError(f"'{m.name}' returned no text.")
+        e.cost = cost
+        raise e
+    if tin and chars / tin > 10:
+        warnings.append(f"the runtime counted {tin:,} tokens for a prompt of {chars:,} characters. "
+                        f"It may have cut the prompt to fit its context window.")
     return Answer(text=text, worker=m.name, model=model, host=host, where=where, ms=ms, tokens_in=tin,
                   tokens_out=tout, cost=cost, chars_sent=chars, warnings=warnings)
 
@@ -259,15 +322,32 @@ def ask_json(m: Model, system: str, user: str, *, allow: Iterable[str] = (), sen
         return json_from(a.text), a
     except ValueError:
         pass
-    b = ask(m, system, user + "\n\nYour last reply could not be read as JSON. Reply with the JSON object only, "
-                              "with no words before or after it.", allow=allow, sending=sending)
+    try:
+        b = ask(m, system, user + "\n\nYour last reply could not be read as JSON. Reply with the JSON object only, "
+                                  "with no words before or after it.", allow=allow, sending=sending)
+    except ModelError as e:                             # the first answer was paid for all the same
+        e.cost = _plus(a.cost, getattr(e, "cost", None))
+        raise
     b.ms = round(a.ms + b.ms, 1)
     b.tokens_in = None if a.tokens_in is None or b.tokens_in is None else a.tokens_in + b.tokens_in
     b.tokens_out = None if a.tokens_out is None or b.tokens_out is None else a.tokens_out + b.tokens_out
-    b.cost = None if a.cost is None or b.cost is None else round(a.cost + b.cost, 6)
+    b.cost = _plus(a.cost, b.cost)
     b.warnings = a.warnings + b.warnings + ["the first answer was not JSON, so kb asked once more"]
     try:
         return json_from(b.text), b
     except ValueError:
-        raise ModelError(f"'{m.name}' did not answer in JSON, twice. Its last words began: "
-                         f"{b.text.strip()[:160]!r}") from None
+        e = ModelError(f"'{m.name}' did not answer in JSON, twice. Its last words began: {b.text.strip()[:160]!r}")
+        e.cost = b.cost                                 # both answers are billed, so the run log must count them
+        raise e from None
+
+
+def _plus(x: float | None, y: float | None) -> float | None:
+    """Two costs added; a cost kb does not know counts as nothing only when both are unknown."""
+    if x is None and y is None:
+        return None
+    return round((x or 0.0) + (y or 0.0), 6)
+
+
+def cost_of(e: BaseException) -> float | None:
+    """What a failed call still cost, when the model answered before it failed."""
+    return getattr(e, "cost", None)

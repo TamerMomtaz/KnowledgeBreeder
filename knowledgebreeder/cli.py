@@ -162,6 +162,8 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--no-log", action="store_true", help="do not record the run")
         x.add_argument("--private", default=pfile, metavar="PATH",
                        help="your private list: names that never go to a model off this machine")
+        x.add_argument("--within-cap", action="store_true",
+                       help="stop before any paid call that could pass today's daily cap (the page always says this)")
 
     x = ps.add_parser("advise"); asking(x)
     x.add_argument("--model", help="which model writes the advice, default the file's default")
@@ -252,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
     bk.add_argument("--deep", action="store_true",
                     help="for frame: send more of each card, so the uses name your real projects (costs more)")
     bk.add_argument("--allow", action="append", default=[], metavar="NAME")
+    bk.add_argument("--within-cap", action="store_true",
+                    help="stop before any paid call that could pass today's daily cap (the page always says this)")
     bk.add_argument("--lang", choices=["en", "ar"], default="en"); bk.add_argument("--today")
     bk.add_argument("--json", action="store_true")
     sv = sub.add_parser("serve", help="your advice runs as pages, served on this machine only")
@@ -314,6 +318,8 @@ def main(argv: list[str] | None = None) -> int:
     th.add_argument("--no-log", action="store_true", help="do not record the run")
     th.add_argument("--allow", action="append", default=[], metavar="NAME",
                     help="let this run send to a model that is not on this machine")
+    th.add_argument("--within-cap", action="store_true",
+                    help="stop before any paid call that could pass today's daily cap (the page always says this)")
     th.add_argument("--private", default=pfile, metavar="PATH")
     th.add_argument("--no-model", action="store_true", help="for ask: no model, only the nearest thoughts and sources")
     th.add_argument("--as", dest="child", help='for marry: the new thought, in your words: --as "..."')
@@ -388,11 +394,12 @@ def main(argv: list[str] | None = None) -> int:
         from . import keys
         keys.fill()
     if a.cmd in ("picture", "models", "scout", "serve", "agents", "inbox", "keys", "books", "thoughts"):
-        from .models import ModelError, Refused
+        from .models import ModelError, Refused, within
         try:
-            return {"picture": _picture, "models": _models, "scout": _scout, "serve": _serve,
-                    "agents": _agents, "inbox": _inbox, "keys": _keys, "books": _books,
-                    "thoughts": _thoughts}[a.cmd](a, dump)
+            with within(_purse(a)):
+                return {"picture": _picture, "models": _models, "scout": _scout, "serve": _serve,
+                        "agents": _agents, "inbox": _inbox, "keys": _keys, "books": _books,
+                        "thoughts": _thoughts}[a.cmd](a, dump)
         except KeyError as e:
             print(f"error: {e.args[0]}", file=sys.stderr)
             return 2
@@ -454,6 +461,16 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {e.args[0]}", file=sys.stderr)
         return 2
     return 0
+
+
+def _purse(a):
+    """With --within-cap (the page's jobs), what this run may still spend on paid models today; else None."""
+    if not getattr(a, "within_cap", False):
+        return None
+    from datetime import date
+    from .picture import actions
+    today = date.fromisoformat(a.today) if getattr(a, "today", None) else date.today()
+    return actions.purse(a.models_file, a.runlog, today)
 
 
 def _pairs(items: list[str]) -> dict[str, float]:
@@ -621,7 +638,8 @@ def _advise(a, dump, pic, today) -> int:
             failed += 1
             results.append({"worker": m.name, "model": m.model, "error": str(e)})
             if run:
-                run.record("advise", worker=m.name, version=m.model, status="failed", error=str(e))
+                run.record("advise", worker=m.name, version=m.model, status="failed", error=str(e),
+                           cost=models.cost_of(e))
             continue
         results.append(r)
         if run:
@@ -956,8 +974,12 @@ def _keys(a, dump) -> int:
     if a.action == "cap":
         if not rest:
             book = models.load(a.models_file)
-            print(f"The page may spend ${book.cap:.2f} a day on paid models. Spent today: "
-                  f"${actions.spent(a.runlog, today):.2f}.\nTo change it, type kb keys cap followed by the dollars a day.")
+            try:
+                said = f"Spent today: ${actions.spent(a.runlog, today):.2f}."
+            except actions.Unreadable as e:
+                said = str(e)
+            print(f"The page may spend ${book.cap:.2f} a day on paid models. {said}\n"
+                  "To change it, type kb keys cap followed by the dollars a day.")
             return 0
         try:
             dollars = float(rest[0].lstrip("$"))
@@ -1006,7 +1028,8 @@ def _keys(a, dump) -> int:
             print(f"Kept, but no model uses them: {', '.join(spare)}.")
         if "KB_GITHUB_TOKEN" in keys.names():
             print("- github: key kept. Send to Claude on the page can open build issues.")
-        print(f"Spent today on paid models: ${c['spent']:.2f} of your ${c['cap']:.2f} a day.")
+        print(c["unreadable"] if c.get("unreadable") else
+              f"Spent today on paid models: ${c['spent']:.2f} of your ${c['cap']:.2f} a day.")
         return 0
     if len(rest) != 1:
         held = ", ".join(book.models) if book else "no models file yet"
@@ -1594,6 +1617,11 @@ def _thoughts(a, dump) -> int:
                            tokens_in=r.get("tokens_in"), tokens_out=r.get("tokens_out"), cost=r.get("cost"),
                            duration_ms=r.get("ms"), output={"sentences": len(r["answer"]), "dropped": len(r["dropped"])},
                            scores={"traced": round(len(r["answer"]) / r["total"], 4) if r["total"] else 0.0})
+        except models.ModelError as e:
+            if run and models.cost_of(e):                # a paid answer that failed is still on the bill
+                run.record("ask", worker=mdl.name, subject="a question", status="failed", error=str(e)[:300],
+                           cost=models.cost_of(e))
+            raise
         finally:
             if run:
                 run.end()
@@ -1634,6 +1662,11 @@ def _thoughts(a, dump) -> int:
                 run.record("marry", worker=mdl.name, version=r.get("model"), subject=f"{a.pairs} pairs",
                            tokens_in=r.get("tokens_in"), tokens_out=r.get("tokens_out"), cost=r.get("cost"),
                            duration_ms=r.get("ms"), output={"proposed": len(r["proposed"]), "passed": r["passed"]})
+        except models.ModelError as e:
+            if run and models.cost_of(e):
+                run.record("marry", worker=mdl.name, subject=f"{a.pairs} pairs", status="failed", error=str(e)[:300],
+                           cost=models.cost_of(e))
+            raise
         finally:
             m.save()
             if run:

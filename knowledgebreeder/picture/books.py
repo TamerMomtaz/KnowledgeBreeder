@@ -14,7 +14,8 @@ What goes to the model: the title, and the name and first line of each card that
 of each card too (its problem and goal, and a few lines of what it has, needs and has unfinished), so the uses and
 features name your real projects; it costs more per book. Your private list and the #private mark hold back the same
 lines as for advice, line by line. One book is one question; its cost goes into the run
-log like advice, under the same daily cap on the page.
+log like advice, under the same daily cap on the page: from the page, kb checks the cap again before every paid
+answer, and stops the press cleanly (the books not yet framed keep waiting) when the next answer could pass it.
 
 Files, in work/books/:
     shelf.json      every title you gave, when, and where it stands (waiting, framed, failed)
@@ -320,6 +321,7 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
     label = who_framed([x.name for x in readers], judge.name if judge else None)
     run = log.start("frame", label=label, subject=f"{len(todo)} books") if log else None
     done: list[dict] = []
+    stopped: dict | None = None
     for key, entry in todo:
         title = entry["title"]
         readings: dict[str, dict] = {}
@@ -327,10 +329,15 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
         for r in readers:
             try:
                 f1, a1 = frame_one(title, r, plats, lang, allow, deep)
+            except models.CapReached as e:
+                stopped = {"book": title, "worker": r.name, "why": str(e)}
+                break
             except (models.ModelError, models.Refused) as e:
                 errors.append(f"{r.name}: {str(e)[:200]}")
+                costs += models.cost_of(e) or 0.0
                 if run:
-                    run.record("frame", worker=r.name, subject=title, status="failed", error=str(e)[:300])
+                    run.record("frame", worker=r.name, subject=title, status="failed", error=str(e)[:300],
+                               cost=models.cost_of(e))
                 continue
             f1.update(worker=r.name, model=a1.model, cost=a1.cost)
             readings[r.name] = f1
@@ -339,6 +346,8 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
             if run:
                 run.record("frame", worker=r.name, subject=title, tokens_in=a1.tokens_in, tokens_out=a1.tokens_out,
                            cost=a1.cost, duration_ms=a1.ms, where=a1.where, known=f1["known"])
+        if stopped and not readings:
+            break                                   # this book keeps waiting; nothing of it was paid for
         if not readings:
             err = "; ".join(errors)[:300]
             shelf.set(key, status="failed", error=err, tried=today.isoformat(), worker=label)
@@ -346,7 +355,7 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
             continue
         known = {k: v for k, v in readings.items() if v["known"]}
         f, by = next(iter(known.values() or readings.values())), next(iter(known or readings))
-        if judge and len(known) > 1:
+        if judge and len(known) > 1 and not stopped:
             try:
                 f, aj = merge_one(title, known, judge, plats, lang, allow, deep)
                 costs += aj.cost or 0.0
@@ -354,8 +363,15 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
                 if run:
                     run.record("frame-merge", worker=judge.name, subject=title, tokens_in=aj.tokens_in,
                                tokens_out=aj.tokens_out, cost=aj.cost, duration_ms=aj.ms, where=aj.where)
+            except models.CapReached as e:
+                stopped = {"book": title, "worker": judge.name, "why": str(e)}
+                errors.append(f"{judge.name} did not bring them together: today's cap")
             except (models.ModelError, models.Refused) as e:
                 errors.append(f"{judge.name} could not bring them together: {str(e)[:200]}")
+                costs += models.cost_of(e) or 0.0
+                if run:
+                    run.record("frame-merge", worker=judge.name, subject=title, status="failed",
+                               error=str(e)[:300], cost=models.cost_of(e))
         f = dict(f)
         f.update(title=title, worker=by, model=", ".join(x for x in model_ids if x), framed=today.isoformat(),
                  cost=round(costs, 6), at=datetime.now(timezone.utc).isoformat(timespec="seconds"))
@@ -375,7 +391,13 @@ def frame_waiting(shelf: Shelf, ideas_dir: str | Path, cards: dict[str, dict], m
         done.append({"title": title, "status": "framed", "known": f["known"], "ideas": kept["rows"],
                      "features": len(f["features"]), "dropped": f["dropped_features"], "cost": round(costs, 6),
                      "by": by, **({"errors": errors} if errors else {})})
+        if stopped:
+            break
     if run:
-        run.end("ok" if any(d["status"] == "framed" for d in done) or not done else "failed")
+        run.end("ok" if any(d["status"] == "framed" for d in done) or not (done or stopped) else "failed",
+                error=f"stopped at today's cap: {stopped['why']}" if stopped else None)
+    if stopped:
+        from .. import models as _m
+        stopped["cap"] = _m.client._purse.cap if _m.client._purse else None
     return {"run": run.id if run else None, "worker": label, "books": done, "held_cards": held,
-            "left": len(shelf.waiting())}
+            "left": len(shelf.waiting()), **({"stopped": stopped} if stopped else {})}

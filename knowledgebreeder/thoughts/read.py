@@ -246,10 +246,15 @@ def read_items(m: _store.Map, inbox, mdl: models.Model, *, allow=(), guard: _pri
             continue
         try:
             reply, a = models.ask_json(mdl, p["system"], p["user"], allow=allow, sending=sending(1, p["held"]))
+        except models.CapReached as e:
+            row.update(status="waiting", error=str(e)[:300])   # it and the rest are read another day
+            out.append(row)
+            break
         except models.ModelError as e:
             row.update(status="failed", error=str(e)[:300])
             if run:
-                run.record("read", worker=mdl.name, subject=s["id"], status="failed", error=str(e)[:300])
+                run.record("read", worker=mdl.name, subject=s["id"], status="failed", error=str(e)[:300],
+                           cost=models.cost_of(e))
             out.append(row)
             continue
         g = check(reply, p, m)
