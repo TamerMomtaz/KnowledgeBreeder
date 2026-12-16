@@ -307,6 +307,15 @@ def main(argv: list[str] | None = None) -> int:
     x = ps2.add_parser("graph", help="write the process as a graph.json that kb walk, stats and whatif read")
     x.add_argument("notes", nargs="+"); x.add_argument("--out", default="work/process/graph.json")
     x.add_argument("--title", default="Work process")
+    x = ps2.add_parser("listen", help="hear the voice notes in the inbox on this laptop and shape each into a note")
+    x.add_argument("--inbox", default=os.environ.get("KB_INBOX", "work/inbox"), help="the inbox folder")
+    x.add_argument("--out", default="work/process/notes", help="where one note per person is written")
+    x.add_argument("--lang", default="ar", help="the language spoken: ar, en, or empty to let Whisper guess")
+    x.add_argument("--whisper", default="large-v3", help="the Whisper model, or a fine-tuned one by its name")
+    x.add_argument("--model", default=None, help="the local model that shapes the words (default: the models "
+                                                 "file's default, only if it runs on this laptop)")
+    x.add_argument("--models", default=None, help="the models file")
+    x.add_argument("--again", action="store_true", help="shape every heard voice note again, not only new ones")
     x = ps2.add_parser("whatif", help="what stops when one person, step or outside party stops, by the join types")
     x.add_argument("notes", nargs="+"); x.add_argument("--stop", required=True, help="a person, a step tag or an outside party")
     th = sub.add_parser("thoughts", help="layer 3: your cards, books and inbox as one map of thoughts, drawn as a city")
@@ -1420,6 +1429,8 @@ def _log(a, dump) -> int:
 
 def _process(a, dump) -> int:
     from . import process
+    if a.process_cmd == "listen":
+        return _listen(a, dump)
     try:
         pr = process.join(process.read_all(a.notes))
         if a.process_cmd == "show":
@@ -1439,6 +1450,49 @@ def _process(a, dump) -> int:
     except (KeyError, FileNotFoundError) as e:
         print(f"error: {e.args[0] if isinstance(e, KeyError) else e}", file=sys.stderr)
         return 2
+    return 0
+
+
+def _listen(a, dump) -> int:
+    from pathlib import Path
+
+    from . import models
+    from .picture.inbox import Inbox
+    from .process import listen as ls
+    if not Path(a.inbox).is_dir():
+        print(f"error: no inbox at {a.inbox}. Send the voice notes to kb first.", file=sys.stderr)
+        return 2
+    m = None
+    try:
+        book = models.load(a.models or os.environ.get("KB_MODELS", "work/models.json"))
+        m = book.get(a.model)
+    except (KeyError, FileNotFoundError, ValueError) as e:
+        print(f"note: no model to shape the words ({e.args[0] if e.args else e}); they are kept as said.")
+    if m is not None and not ls.local(m):
+        print(f"note: '{m.name}' is not on this laptop, so it will not hear your colleagues' words. Name a local "
+              f"one with --model, or the words are kept as said.")
+    inbox = Inbox(a.inbox)
+    todo = len(ls.waiting(inbox))
+    if todo:
+        print(f"Hearing {todo} voice note(s) with Whisper {a.whisper}. The first time, Whisper downloads its model "
+              f"(about 3 GB), then it runs on this laptop only.")
+    try:
+        r = ls.listen(inbox, a.out, None, a.lang, m, a.whisper, a.again)
+    except KeyError as e:
+        print(f"error: {e.args[0]}", file=sys.stderr)
+        return 2
+    if not r["heard"] and not r["notes"]:
+        print("No voice note waits in the inbox, and every one heard before already has its note. Send voice notes "
+              "with Share to kb, or shape them all again with --again.")
+        return 0
+    print(f"Heard {len(r['heard'])} new voice note(s). Wrote {len(r['notes'])} note(s) to {r['out']}.")
+    for n in r["notes"]:
+        why = f" ({n['why']})" if n["why"] else ""
+        print(f"- {n['role'] or 'role not known'}: {n['note_file']}{why}")
+    if r["notes"]:
+        print(f"Read and correct them, then draw the map:\n  kb process show {r['out']} --lang ar\n"
+              f"  kb process graph {r['out']} --title \"The plant's work\"\n"
+              f"  kb walk work/process/graph.json --out work/process/walk.html")
     return 0
 
 

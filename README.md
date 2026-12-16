@@ -193,9 +193,35 @@ Your team's notes are private: keep them and the graph in `work/`, which is neve
 
 Limits: this is pattern matching on words, not understanding. A sentence said another way ("Karim gets it next")
 is kept as a plain step and joins nothing, so read the hand-offs list. The three notes in the tests are invented;
-the process has not yet been tried on real voice notes, and kb has no speech reader yet, so a voice note must be
-typed out first. The walk page still uses the plant's own words. Arabic covers kb's words and the sentence kinds
-above, not every way of saying them.
+the process has not yet been tried on real voice notes. The walk page still uses the plant's own words. Arabic covers
+kb's words and the sentence kinds above, not every way of saying them.
+
+#### From voice notes: `kb process listen`
+
+Record each person on the phone and share the recording to kb, with one line saying their role ("operator, line 2",
+a role, never a name). Ask each person first: their voice stays on this laptop. Then, once, install the speech reader:
+
+```
+.venv/bin/pip install faster-whisper
+```
+
+and hear them:
+
+```
+kb process listen
+```
+
+Both steps run on this laptop, and nothing anyone said leaves it. Whisper (large-v3, about 3 GB, downloaded the first
+time) turns every voice note waiting in the inbox into words, on the GPU when it can and on the processor when it
+cannot. The words are kept beside the inbox item. Then the models file's default model, only if it runs on this laptop
+or your network, rewrites each person's words into the sentences above, keeping their words for things and places.
+One note per person goes to `work/process/notes`, with everything they said, word for word, kept as comments at the
+end. Without a local model, the words are kept as said. `--lang en` for English, `--whisper` for another Whisper
+model (one fine-tuned on Egyptian Arabic, for example), `--again` to shape every voice note again.
+
+Read the notes and correct them before drawing the map: Whisper misses names of machines and materials in Egyptian
+Arabic, and a model can put a hand-off in the wrong place. The note is the person's job as kb understood it. Then
+`kb process show work/process/notes --lang ar`, `kb process graph work/process/notes`, and `kb walk` as above.
 
 ## Understanding: the city of thoughts
 
@@ -1116,7 +1142,7 @@ writer. `--json` gives the register and the findings as data.
 - The inbox reads text, links, PDFs with a text layer, and .docx and .pptx files. It does not yet read screenshots,
   scans or voice: those wait, kept whole, for a reader that runs on the laptop. It does not read .doc, .xls or
   .xlsx files, and a share from another app needs the page open (there is no share button into kb yet).
-- `kb process` reads typed words only. Voice notes wait for a speech reader that runs on the laptop.
+- `kb process listen` hears voice notes on the laptop (Whisper) and shapes them with a local model; other inbox voice notes stay unheard until it runs.
 - `kb thoughts` joins thoughts by a model's reading and by shared words. It has not yet been run on a real inbox
   with a real model, and its "may help" joins are hints, not findings.
 - No accuracy number is claimed for this repo yet. `breeding/scores.jsonl` will hold them as they are measured.
