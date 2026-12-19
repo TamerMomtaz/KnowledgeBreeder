@@ -29,7 +29,7 @@ from .. import models
 Transcribe = Callable[[Path, str], str]
 
 WHISPER = "large-v3"
-INSTALL = ".venv/bin/pip install faster-whisper"
+INSTALL = '.venv/bin/pip install faster-whisper "av<19"'
 
 SHAPE = """You turn one worker's spoken description of their job into a short note for a process map.
 Write in the language the person spoke. Keep their own words for things, people and places.

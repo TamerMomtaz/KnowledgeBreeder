@@ -202,7 +202,7 @@ Record each person on the phone and share the recording to kb, with one line say
 a role, never a name). Ask each person first: their voice stays on this laptop. Then, once, install the speech reader:
 
 ```
-.venv/bin/pip install faster-whisper
+.venv/bin/pip install faster-whisper "av<19"
 ```
 
 and hear them:
