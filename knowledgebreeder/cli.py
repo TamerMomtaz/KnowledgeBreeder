@@ -55,6 +55,7 @@
     kb process show notes/                      each person's job in plain words, joined: hand-offs, joins, decisions, checks
     kb process graph notes/ --out work/process/graph.json   the same process as a graph kb walk, stats and whatif read
     kb process whatif notes/ --stop Karim       what stops when one person stops, by all of / any of / one of
+    kb process draw plant                       hear new voice notes, shape them, draw the plant map (English | عربي)
 
     kb thoughts                                 the map of thoughts: your cards, books and inbox, joined
     kb thoughts read                            a model reads your inbox items into thoughts, held to their lines
@@ -309,13 +310,31 @@ def main(argv: list[str] | None = None) -> int:
     x.add_argument("--title", default="Work process")
     x = ps2.add_parser("listen", help="hear the voice notes in the inbox on this laptop and shape each into a note")
     x.add_argument("--inbox", default=os.environ.get("KB_INBOX", "work/inbox"), help="the inbox folder")
-    x.add_argument("--out", default="work/process/notes", help="where one note per person is written")
+    x.add_argument("--out", default=None, help="one folder for every note, instead of one folder per map")
+    x.add_argument("--maps", default=os.environ.get("KB_MAPS", "work/process/maps"),
+                   help="the folder of process maps; a voice sent with 'Supply chain: buyer' goes to its map")
+    x.add_argument("--as-said", action="store_true", help="without a local model, keep the words as they were said")
     x.add_argument("--lang", default="ar", help="the language spoken: ar, en, or empty to let Whisper guess")
     x.add_argument("--whisper", default="large-v3", help="the Whisper model, or a fine-tuned one by its name")
     x.add_argument("--model", default=None, help="the local model that shapes the words (default: the models "
                                                  "file's default, only if it runs on this laptop)")
     x.add_argument("--models", default=None, help="the models file")
     x.add_argument("--again", action="store_true", help="shape every heard voice note again, not only new ones")
+    for cmd, say in (("map", "draw one map's page, English and Arabic, from its notes"),
+                     ("draw", "hear new voice notes, shape them, and draw one map's page: listen, then map")):
+        x = ps2.add_parser(cmd, help=say)
+        x.add_argument("name", nargs="?", default="plant", help="the map: plant, supply chain, ...")
+        x.add_argument("--maps", default=os.environ.get("KB_MAPS", "work/process/maps"), help="the folder of maps")
+        x.add_argument("--title", default=None, help="the page's title in English (kept for next time)")
+        x.add_argument("--title-ar", default=None, help="the page's title in Arabic (kept for next time)")
+        x.add_argument("--model", default=None, help="the local model that shapes and translates")
+        x.add_argument("--models", default=None, help="the models file")
+        x.add_argument("--as-said", action="store_true", help="no model: keep words as said, no translation")
+        x.add_argument("--json", action="store_true")
+        if cmd == "draw":
+            x.add_argument("--inbox", default=os.environ.get("KB_INBOX", "work/inbox"), help="the inbox folder")
+            x.add_argument("--lang", default="ar", help="the language spoken: ar, en, or empty to let Whisper guess")
+            x.add_argument("--whisper", default="large-v3", help="the Whisper model")
     x = ps2.add_parser("whatif", help="what stops when one person, step or outside party stops, by the join types")
     x.add_argument("notes", nargs="+"); x.add_argument("--stop", required=True, help="a person, a step tag or an outside party")
     th = sub.add_parser("thoughts", help="layer 3: your cards, books and inbox as one map of thoughts, drawn as a city")
@@ -1431,6 +1450,8 @@ def _process(a, dump) -> int:
     from . import process
     if a.process_cmd == "listen":
         return _listen(a, dump)
+    if a.process_cmd in ("map", "draw"):
+        return _draw(a, dump)
     try:
         pr = process.join(process.read_all(a.notes))
         if a.process_cmd == "show":
@@ -1453,46 +1474,104 @@ def _process(a, dump) -> int:
     return 0
 
 
-def _listen(a, dump) -> int:
+def _shaper(a):
+    """The local model that shapes and translates, and a note when there is none."""
+    from . import models
+    from .process import listen as ls
+    try:
+        book = models.load(a.models or os.environ.get("KB_MODELS", "work/models.json"))
+        m = ls.pick_local(book, a.model)
+    except (KeyError, FileNotFoundError, ValueError) as e:
+        return None, f"no models file kb can read ({e.args[0] if e.args else e})"
+    if m is None:
+        return None, "the models file names no model on this laptop (Ollama)"
+    if not ls.local(m):
+        return None, f"'{m.name}' is not on this laptop, and your colleagues' words stay here"
+    return m, ""
+
+
+def _listen(a, dump, quiet: bool = False) -> int:
     from pathlib import Path
 
-    from . import models
     from .picture.inbox import Inbox
     from .process import listen as ls
+    say = (lambda *x, **k: None) if quiet else print
     if not Path(a.inbox).is_dir():
         print(f"error: no inbox at {a.inbox}. Send the voice notes to kb first.", file=sys.stderr)
         return 2
-    m = None
-    try:
-        book = models.load(a.models or os.environ.get("KB_MODELS", "work/models.json"))
-        m = book.get(a.model)
-    except (KeyError, FileNotFoundError, ValueError) as e:
-        print(f"note: no model to shape the words ({e.args[0] if e.args else e}); they are kept as said.")
-    if m is not None and not ls.local(m):
-        print(f"note: '{m.name}' is not on this laptop, so it will not hear your colleagues' words. Name a local "
-              f"one with --model, or the words are kept as said.")
+    m, why = _shaper(a)
+    if m is None and not a.as_said:
+        say(f"note: {why}. kb will hear the voices, then stop before shaping them.")
     inbox = Inbox(a.inbox)
     todo = len(ls.waiting(inbox))
     if todo:
-        print(f"Hearing {todo} voice note(s) with Whisper {a.whisper}. The first time, Whisper downloads its model "
-              f"(about 3 GB), then it runs on this laptop only.")
+        say(f"Hearing {todo} voice note(s) with Whisper {a.whisper}. The first time, Whisper downloads its model "
+            f"(about 3 GB), then it runs on this laptop only.")
+    maps = not getattr(a, "out", None)
     try:
-        r = ls.listen(inbox, a.out, None, a.lang, m, a.whisper, a.again)
+        r = ls.listen(inbox, a.maps if maps else a.out, None, a.lang, m, a.whisper, getattr(a, "again", False),
+                      maps=maps, as_said=a.as_said)
+    except ls.NoShaper as e:
+        print(f"error: {e.args[0]} Check it with: ollama list", file=sys.stderr)
+        return 3
     except KeyError as e:
         print(f"error: {e.args[0]}", file=sys.stderr)
         return 2
+    a._listened = r
     if not r["heard"] and not r["notes"]:
-        print("No voice note waits in the inbox, and every one heard before already has its note. Send voice notes "
-              "with Share to kb, or shape them all again with --again.")
+        say("No voice note waits in the inbox, and every one heard before already has its note. Send voice notes "
+            "with Share to kb, or shape them all again with --again.")
         return 0
-    print(f"Heard {len(r['heard'])} new voice note(s). Wrote {len(r['notes'])} note(s) to {r['out']}.")
+    say(f"Heard {len(r['heard'])} new voice note(s). Wrote {len(r['notes'])} note(s).")
     for n in r["notes"]:
-        why = f" ({n['why']})" if n["why"] else ""
-        print(f"- {n['role'] or 'role not known'}: {n['note_file']}{why}")
-    if r["notes"]:
-        print(f"Read and correct them, then draw the map:\n  kb process show {r['out']} --lang ar\n"
-              f"  kb process graph {r['out']} --title \"The plant's work\"\n"
-              f"  kb walk work/process/graph.json --out work/process/walk.html")
+        say(f"- {n['role'] or 'role not known'}: {n['note_file']}" + (f" ({n['why']})" if n["why"] else ""))
+    if r["notes"] and maps:
+        say("Read and correct them if you like, then draw the map's page (English and Arabic):\n"
+            "  kb process map plant")
+    elif r["notes"]:
+        say(f"Read and correct them, then: kb process show {r['out']} --lang ar")
+    return 0
+
+
+def _draw(a, dump) -> int:
+    """kb process map / draw: one map's page, English and Arabic, from the notes in its folder."""
+    from pathlib import Path
+
+    from . import process
+    from .process import listen as ls
+    from .process import mapsite
+    if a.process_cmd == "draw":
+        a.out, a.again = None, False
+        code = _listen(a, dump, quiet=a.json)
+        if code:
+            return code
+    folder = Path(a.maps) / ls.slug(a.name)
+    notes = folder / "notes"
+    if not notes.is_dir() or not any(notes.iterdir()):
+        print(f"error: no notes for the map '{a.name}' in {notes}. Send voice notes with a note like "
+              f"'{a.name}: your role', then run: kb process draw {ls.slug(a.name)}", file=sys.stderr)
+        return 2
+    keep = folder / "map.json"
+    meta = json.loads(keep.read_text(encoding="utf-8")) if keep.exists() else {}
+    meta["title"] = a.title or meta.get("title") or a.name[:1].upper() + a.name[1:]
+    meta["title_ar"] = a.title_ar or meta.get("title_ar") or ""
+    m, why = (None, "") if a.as_said else _shaper(a)
+    pr = process.join(process.read_all([notes]))
+    html = mapsite.page(pr, meta["title"], meta["title_ar"], mapsite.translator(m) if m else None)
+    (folder / "map.html").write_text(html, encoding="utf-8")
+    (folder / "graph.json").write_text(json.dumps(process.to_graph(pr, meta["title"]), indent=1, ensure_ascii=False),
+                                       encoding="utf-8")
+    keep.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    s = mapsite.summary(pr)
+    out = {"map": ls.slug(a.name), "page": str(folder / "map.html"), "translated_by": m.name if m else "",
+           **s["counts"], "heard": len(getattr(a, "_listened", {}).get("heard", []))}
+    if a.json:
+        dump(out)
+        return 0
+    print(f"{out['page']}: {s['counts']['dept']} departments, {s['counts']['pipes']} hand-offs, "
+          f"{s['counts']['q']} questions. " + (f"Translated on this laptop by {m.name}." if m else
+                                               f"Not translated ({why or 'kept as said'})."))
+    print(f"Open it in kb's page under Process maps, or here: xdg-open {out['page']}")
     return 0
 
 
