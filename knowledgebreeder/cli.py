@@ -1513,7 +1513,7 @@ def _listen(a, dump, quiet: bool = False) -> int:
                       maps=maps, as_said=a.as_said)
     except ls.NoShaper as e:
         print(f"error: {e.args[0]} Check it with: ollama list", file=sys.stderr)
-        return 3
+        return 4                                      # 3 means a paid model was refused; this is a local one missing
     except KeyError as e:
         print(f"error: {e.args[0]}", file=sys.stderr)
         return 2

@@ -20,6 +20,7 @@ wrong, and correct them in the note. A model fine-tuned on Egyptian Arabic can b
 from __future__ import annotations
 
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -73,7 +74,8 @@ def whisper(model: str = WHISPER) -> Transcribe:
         except RuntimeError as e:                        # the GPU libraries load late: fall back to the processor
             if "cpu" in loaded:
                 raise
-            print(f"note: the GPU could not run Whisper ({str(e)[:120]}); kb goes on with the processor, slower.")
+            print(f"note: the GPU could not run Whisper ({str(e)[:120]}); kb goes on with the processor, slower.",
+                  file=sys.stderr)
             loaded["m"], loaded["cpu"] = WhisperModel(model, device="cpu", compute_type="int8"), True
             segments, _ = loaded["m"].transcribe(str(path), language=lang or None, vad_filter=True)
             return " ".join(s.text.strip() for s in segments).strip()
@@ -86,7 +88,8 @@ def _start(WhisperModel, model: str):
         return WhisperModel(model, device="auto", compute_type="auto")
     except Exception as first:                            # noqa: BLE001 - try the processor before giving up
         try:
-            print(f"note: the GPU could not load Whisper ({str(first)[:120]}); kb uses the processor, slower.")
+            print(f"note: the GPU could not load Whisper ({str(first)[:120]}); kb uses the processor, slower.",
+                  file=sys.stderr)
             return WhisperModel(model, device="cpu", compute_type="int8")
         except Exception as e:                            # noqa: BLE001 - say what failed in plain words
             raise KeyError(f"Whisper '{model}' could not start on this laptop: {e}") from None

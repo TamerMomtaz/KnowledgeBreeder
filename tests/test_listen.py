@@ -114,3 +114,17 @@ def test_a_map_name_before_the_colon_sends_the_note_to_that_map(tmp_path):
     words = {a["id"]: "أستلم الكرتون من المخزن.", b["id"]: "أسلم الكرتون إلى المشغل."}
     r = ls.listen(ib, tmp_path / "maps", said(words), "ar", None, maps=True, as_said=True)
     assert len(r["notes"]) == 2 and all("/plant/notes/" in n["note_file"] for n in r["notes"])
+
+
+def test_whisper_notes_go_to_stderr_so_a_json_answer_stays_clean(monkeypatch, capsys):
+    import sys
+    import types
+
+    class Model:
+        def __init__(self, name, device, compute_type):
+            if device == "auto":
+                raise RuntimeError("libcublas.so.12 not found")
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=Model))
+    ls._start(Model, "large-v3")
+    out = capsys.readouterr()
+    assert out.out == "" and "processor" in out.err
