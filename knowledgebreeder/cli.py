@@ -1525,10 +1525,10 @@ def _listen(a, dump, quiet: bool = False) -> int:
     say(f"Heard {len(r['heard'])} new voice note(s). Wrote {len(r['notes'])} note(s).")
     for n in r["notes"]:
         say(f"- {n['role'] or 'role not known'}: {n['note_file']}" + (f" ({n['why']})" if n["why"] else ""))
-    if r["notes"] and maps:
+    if r["notes"] and maps and a.process_cmd == "listen":
         say("Read and correct them if you like, then draw the map's page (English and Arabic):\n"
             "  kb process map plant")
-    elif r["notes"]:
+    elif r["notes"] and a.process_cmd == "listen":
         say(f"Read and correct them, then: kb process show {r['out']} --lang ar")
     return 0
 
@@ -1545,6 +1545,8 @@ def _draw(a, dump) -> int:
         code = _listen(a, dump, quiet=a.json)
         if code:
             return code
+        if not a.json:
+            print("Now drawing the page; with a local model it also translates, which takes a few minutes.")
     folder = Path(a.maps) / ls.slug(a.name)
     notes = folder / "notes"
     if not notes.is_dir() or not any(notes.iterdir()):
