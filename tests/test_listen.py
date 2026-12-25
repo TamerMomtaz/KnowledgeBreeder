@@ -2,6 +2,8 @@
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from knowledgebreeder import models
 from knowledgebreeder.picture.inbox import Inbox
 from knowledgebreeder.process import join, listen as ls, read_all
@@ -27,7 +29,7 @@ def test_hears_waiting_notes_and_keeps_words_beside_the_item(tmp_path):
     ib, a, b = two(tmp_path)
     assert {x["id"] for x in ls.waiting(ib)} == {a["id"], b["id"]}
     words = {a["id"]: "أستلم الكرتون من المخزن. أتحقق من الوزن.", b["id"]: "أسلم الكرتون إلى المشغل."}
-    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", None)
+    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", None, as_said=True)
     assert sorted(r["heard"]) == sorted([a["id"], b["id"]])
     assert ls.waiting(ib) == []
     item = ib.get(a["id"])
@@ -38,7 +40,7 @@ def test_hears_waiting_notes_and_keeps_words_beside_the_item(tmp_path):
 def test_without_a_model_the_words_are_kept_as_said_and_the_note_still_reads(tmp_path):
     ib, a, b = two(tmp_path)
     words = {a["id"]: "أستلم الكرتون من المخزن.", b["id"]: "أسلم الكرتون إلى المشغل."}
-    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", None)
+    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", None, as_said=True)
     notes = {Path(n["note_file"]).name: n for n in r["notes"]}
     assert set(notes) == {"operator-line-2.txt", "storekeeper.txt"}
     assert all("no local model" in n["why"] for n in notes.values())
@@ -60,7 +62,7 @@ def test_a_local_model_shapes_the_words_and_an_outside_one_is_never_asked(tmp_pa
         return models.Answer(text=out, worker=m.name, model=m.model, host="localhost", where=models.HERE)
     monkeypatch.setattr(models, "ask", fake_ask)
     outside = models.Model("cloud", "openai", "https://api.example.com/v1", "x")
-    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", outside)
+    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", outside, as_said=True)
     assert asked == [] and all("stay here" in n["why"] for n in r["notes"])
     here = models.Model("kb-qwen", "openai", "http://127.0.0.1:11434/v1", "kb-qwen")
     r = ls.listen(ib, tmp_path / "notes", said(words), "ar", here, again=True)
@@ -74,8 +76,8 @@ def test_a_local_model_shapes_the_words_and_an_outside_one_is_never_asked(tmp_pa
 def test_heard_notes_are_not_shaped_twice_unless_asked(tmp_path):
     ib, a, b = two(tmp_path)
     words = {a["id"]: "أستلم الكرتون من المخزن.", b["id"]: "أسلم الكرتون إلى المشغل."}
-    ls.listen(ib, tmp_path / "notes", said(words), "ar", None)
-    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", None)
+    ls.listen(ib, tmp_path / "notes", said(words), "ar", None, as_said=True)
+    r = ls.listen(ib, tmp_path / "notes", said(words), "ar", None, as_said=True)
     assert r["heard"] == [] and r["notes"] == []
 
 
@@ -90,7 +92,39 @@ def test_no_whisper_installed_says_how_to_install(tmp_path, monkeypatch):
     monkeypatch.setattr(builtins, "__import__", no_fw)
     ib, a, b = two(tmp_path)
     try:
-        ls.listen(ib, tmp_path / "notes", None, "ar", None)
+        ls.listen(ib, tmp_path / "notes", None, "ar", None, as_said=True)
         assert False
     except KeyError as e:
         assert "pip install faster-whisper" in e.args[0]
+
+
+def test_without_a_local_model_kb_hears_but_writes_no_note_and_says_why(tmp_path):
+    ib, a, b = two(tmp_path)
+    words = {a["id"]: "أستلم الكرتون من المخزن.", b["id"]: "أسلم الكرتون إلى المشغل."}
+    with pytest.raises(ls.NoShaper, match="Ollama"):
+        ls.listen(ib, tmp_path / "notes", said(words), "ar", None)
+    assert not ls.waiting(ib) and not (tmp_path / "notes").exists()      # heard and kept, nothing half-written
+
+
+def test_a_map_name_before_the_colon_sends_the_note_to_that_map(tmp_path):
+    assert ls.map_and_role("Supply chain: buyer") == ("Supply chain", "buyer")
+    assert ls.map_and_role("سلسلة الإمداد: المشتريات") == ("سلسلة الإمداد", "المشتريات")
+    assert ls.map_and_role("blending minerals") == ("plant", "blending minerals")
+    ib, a, b = two(tmp_path)
+    words = {a["id"]: "أستلم الكرتون من المخزن.", b["id"]: "أسلم الكرتون إلى المشغل."}
+    r = ls.listen(ib, tmp_path / "maps", said(words), "ar", None, maps=True, as_said=True)
+    assert len(r["notes"]) == 2 and all("/plant/notes/" in n["note_file"] for n in r["notes"])
+
+
+def test_whisper_notes_go_to_stderr_so_a_json_answer_stays_clean(monkeypatch, capsys):
+    import sys
+    import types
+
+    class Model:
+        def __init__(self, name, device, compute_type):
+            if device == "auto":
+                raise RuntimeError("libcublas.so.12 not found")
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=Model))
+    ls._start(Model, "large-v3")
+    out = capsys.readouterr()
+    assert out.out == "" and "processor" in out.err

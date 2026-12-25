@@ -190,3 +190,28 @@ def test_a_taken_port_is_named_with_the_next_one_to_try(tmp_path, capsys):
         assert f"kb serve --port {kb.port + 1}" in capsys.readouterr().err
     finally:
         srv.server_close()
+
+
+def test_process_maps_are_listed_opened_in_either_language_and_drawn_as_a_job(served):
+    kb, _, _ = served
+    _, _, doc = ask(kb, "GET", "/")
+    assert 'id="maps"' in doc and "Supply chain: buyer" in doc
+    d = kb.maps_root / "plant"
+    (d / "notes").mkdir(parents=True)
+    (d / "notes" / "lab.txt").write_text("person: lab\nأفحص العينة\n", encoding="utf-8")
+    (d / "map.json").write_text('{"title": "AMCF plant", "title_ar": "مصنع AMCF"}', encoding="utf-8")
+    (d / "map.html").write_text("<!doctype html><p>the map</p>", encoding="utf-8")
+    _, _, doc = ask(kb, "GET", "/?lang=ar")
+    assert "مصنع AMCF" in doc and 'href="/process/plant?lang=en"' in doc and "ملاحظات" in doc
+    code, head, page = ask(kb, "GET", "/process/plant?lang=ar")
+    assert code == 200 and "the map" in page and head["X-Frame-Options"] == "DENY"
+    assert ask(kb, "GET", "/process/..%2F..%2Fetc")[0] == 404 and ask(kb, "GET", "/process/none")[0] == 404
+    assert ask(kb, "POST", "/api/process", {"map": "../x"})[0] == 400
+    started = []
+    kb.jobs.runner = lambda argv: (started.append(argv), (0, '{"map": "plant", "dept": 1, "pipes": 0}', ""))[1]
+    code, _, body = ask(kb, "POST", "/api/process", {"map": "plant", "lang": "en"})
+    assert code == 200 and "drawing the plant map" in json.loads(body)["say"]
+    st = kb.jobs.wait()
+    assert st["status"] == "done" and "draw" in started[0] and "plant" in started[0]
+    j = json.loads(ask(kb, "GET", "/api/job?lang=en")[2])
+    assert j["say"].startswith("The plant map is drawn") and j["link"] == "/process/plant?lang=en"

@@ -126,6 +126,16 @@ TEXT = {
                             ("map_city", "The whole map drawn as a city: a district per subject, a building per "
                                          "thought.")],
             },
+            "maps": {
+                "what": "Process maps: people describe their own work by voice, and kb draws how the work flows "
+                        "between departments, in English and Arabic, with KPI candidates for each.",
+                "how": "Send each voice note to the inbox with a note like Supply chain: buyer (a voice without a map "
+                       "name goes to the plant map). Press Draw: Whisper hears them on this laptop, your local model "
+                       "shapes and translates them, and the page opens from here. Nothing anyone said leaves the "
+                       "laptop.",
+                "buttons": [("pm_draw", "Hears new voice notes, shapes them and draws the map you named."),
+                            ("pm_again", "Draws this map again, with any new voice notes in it.")],
+            },
             "books": {
                 "what": "kb's book reader. A title becomes four things: the book's framework (its "
                         "principles), a platform of its own, features for the platforms on your cards, and a song "
@@ -262,6 +272,15 @@ TEXT = {
                             ("map_no", "يُسقطها. لن تُعرض مرة أخرى."),
                             ("map_marry", "نموذج يضمّ حتى ثلاثة أزواج من أفكارك في أفكار جديدة لتحكم عليها."),
                             ("map_city", "الخريطة كلها مرسومة كمدينة: حيّ لكل موضوع، ومبنى لكل فكرة.")],
+            },
+            "maps": {
+                "what": "خرائط العمليات: يصف الناس عملهم بأصواتهم، ويرسم kb كيف يمشي العمل بين الإدارات بالإنجليزية "
+                        "والعربية، مع مؤشرات مقترحة لكل إدارة.",
+                "how": "أرسل كل رسالة صوتية إلى الصندوق مع ملاحظة مثل سلسلة الإمداد: المشتريات (والصوت بلا اسم خريطة "
+                       "يذهب إلى خريطة المصنع). اضغط ارسم: يسمعها Whisper على هذا اللابتوب، ويصيغها نموذجك المحلي "
+                       "ويترجمها، وتُفتح الصفحة من هنا. لا يخرج شيء مما قاله أحد من اللابتوب.",
+                "buttons": [("pm_draw", "يسمع الرسائل الصوتية الجديدة ويصيغها ويرسم الخريطة التي سمّيتها."),
+                            ("pm_again", "يرسم هذه الخريطة من جديد، ومعها أي رسائل صوتية جديدة.")],
             },
             "books": {
                 "what": "قارئ الكتب في kb. العنوان يصير أربعة أشياء: إطار الكتاب (مبادئه)، ومنصة خاصة "

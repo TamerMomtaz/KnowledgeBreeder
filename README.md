@@ -216,12 +216,30 @@ time) turns every voice note waiting in the inbox into words, on the GPU when it
 cannot. The words are kept beside the inbox item. Then the models file's default model, only if it runs on this laptop
 or your network, rewrites each person's words into the sentences above, keeping their words for things and places.
 One note per person goes to `work/process/notes`, with everything they said, word for word, kept as comments at the
-end. Without a local model, the words are kept as said. `--lang en` for English, `--whisper` for another Whisper
+end. Without a local model kb hears the voices and then stops, saying so, rather than draw a map with no
+hand-offs; `--as-said` keeps the words as said instead. `--lang en` for English, `--whisper` for another Whisper
 model (one fine-tuned on Egyptian Arabic, for example), `--again` to shape every voice note again.
 
-Read the notes and correct them before drawing the map: Whisper misses names of machines and materials in Egyptian
-Arabic, and a model can put a hand-off in the wrong place. The note is the person's job as kb understood it. Then
-`kb process show work/process/notes --lang ar`, `kb process graph work/process/notes`, and `kb walk` as above.
+**One map per team.** The role line can name a map before a colon: "Supply chain: buyer" goes to the supply-chain map
+as the buyer; a role with no map name goes to the plant map. Notes land in `work/process/maps/<map>/notes`, one per
+role; two voice notes with the same role are read as one department.
+
+```
+kb process draw plant
+```
+
+hears new voice notes, shapes them, and draws `work/process/maps/plant/map.html`: one page at department level, with
+an English | عربي switch. The most connected department sits in the middle (drawn as the gate, with red waits, when
+it gives the approvals others wait for); outside parties sit at the sides; click a department for what it does,
+waits for, checks and hands on, and KPI candidates taken only from what was said. The local model translates what
+people said into the other language; without one the words stay as spoken. `kb process map plant` redraws the page
+from the notes after you correct them, and `--title`, `--title-ar` name it. On kb's page the **Process maps** box
+lists every map, opens it in either language and draws it again.
+
+Read the notes and correct them before trusting the map: Whisper misses names of machines and materials in Egyptian
+Arabic, and a model can put a hand-off in the wrong place. The note is the person's job as kb understood it. The
+step-level tools still work on any notes folder: `kb process show work/process/maps/plant/notes --lang ar`,
+`kb process graph`, and `kb walk` as above.
 
 ## Understanding: the city of thoughts
 

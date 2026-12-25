@@ -183,4 +183,20 @@ def read_all(paths: list[str | Path]) -> list[Person]:
             files.append(p)
         else:
             raise FileNotFoundError(f"no file or folder at {p}")
-    return [read_file(f) for f in files]
+    return merge([read_file(f) for f in files])
+
+
+def merge(people: list[Person]) -> list[Person]:
+    """Notes that name the same person or department are one: two voice notes from maintenance are maintenance."""
+    out: dict[str, Person] = {}
+    for p in people:
+        k = " ".join(norm(p.name).split())
+        if k not in out:
+            out[k] = p
+            continue
+        q = out[k]
+        q.job = q.job or p.job
+        q.also += [a for a in p.also if a not in q.also]
+        q.sentences += p.sentences
+        q.source = ", ".join(x for x in (q.source, p.source) if x)
+    return list(out.values())

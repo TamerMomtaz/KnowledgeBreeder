@@ -20,6 +20,7 @@ wrong, and correct them in the note. A model fine-tuned on Egyptian Arabic can b
 from __future__ import annotations
 
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -73,7 +74,8 @@ def whisper(model: str = WHISPER) -> Transcribe:
         except RuntimeError as e:                        # the GPU libraries load late: fall back to the processor
             if "cpu" in loaded:
                 raise
-            print(f"note: the GPU could not run Whisper ({str(e)[:120]}); kb goes on with the processor, slower.")
+            print(f"note: the GPU could not run Whisper ({str(e)[:120]}); kb goes on with the processor, slower.",
+                  file=sys.stderr)
             loaded["m"], loaded["cpu"] = WhisperModel(model, device="cpu", compute_type="int8"), True
             segments, _ = loaded["m"].transcribe(str(path), language=lang or None, vad_filter=True)
             return " ".join(s.text.strip() for s in segments).strip()
@@ -86,7 +88,8 @@ def _start(WhisperModel, model: str):
         return WhisperModel(model, device="auto", compute_type="auto")
     except Exception as first:                            # noqa: BLE001 - try the processor before giving up
         try:
-            print(f"note: the GPU could not load Whisper ({str(first)[:120]}); kb uses the processor, slower.")
+            print(f"note: the GPU could not load Whisper ({str(first)[:120]}); kb uses the processor, slower.",
+                  file=sys.stderr)
             return WhisperModel(model, device="cpu", compute_type="int8")
         except Exception as e:                            # noqa: BLE001 - say what failed in plain words
             raise KeyError(f"Whisper '{model}' could not start on this laptop: {e}") from None
@@ -95,6 +98,31 @@ def _start(WhisperModel, model: str):
 def role_of(item: dict) -> str:
     notes = [n.get("text", "") for n in item.get("notes") or [] if n.get("text")]
     return " ".join(notes[0].split())[:80] if notes else ""
+
+
+DEFAULT_MAP = "plant"
+
+
+def map_and_role(note: str, default: str = DEFAULT_MAP) -> tuple[str, str]:
+    """'Supply chain: buyer' -> ('supply chain', 'buyer'). Without a map name before a colon: the default map."""
+    m = re.match(r"\s*([^:：]{1,40}?)\s*[:：]\s*(.+)$", note or "")
+    if m and m[2].strip():
+        return m[1].strip(), m[2].strip()
+    return default, (note or "").strip()
+
+
+def pick_local(book, name: str | None = None):
+    """The model that shapes and translates: the one named, else the default when it runs here, else the first
+    model in the book that runs on this laptop or your network. None when there is none."""
+    if name:
+        return book.get(name)
+    try:
+        first = book.get()
+        if local(first):
+            return first
+    except KeyError:
+        pass
+    return next((m for m in book.models.values() if local(m)), None)
 
 
 def slug(s: str) -> str:
@@ -166,9 +194,18 @@ def write_note(out: Path, item: dict, role: str, sentences: str, words: str, sha
     return f
 
 
+class NoShaper(Exception):
+    """No local model answers, so the words were heard but not shaped. Shaping them by hand is the other way."""
+
+
 def listen(inbox, out: str | Path, transcribe: Transcribe | None, lang: str, m: models.Model | None,
-           whisper_name: str = WHISPER, again: bool = False) -> dict:
-    """Hear what waits, then shape every heard voice note into a note. Returns what was done."""
+           whisper_name: str = WHISPER, again: bool = False, maps: bool = False, as_said: bool = False) -> dict:
+    """Hear what waits, then shape every heard voice note into a note. Returns what was done.
+
+    With ``maps``, ``out`` is the folder of maps: a voice note sent with "Supply chain: buyer" goes to
+    out/supply-chain/notes as the buyer, and one without a map name to out/plant/notes. Without ``maps`` every note
+    goes to ``out`` itself. Without a local model nothing is shaped and NoShaper is raised once the voices are heard,
+    unless ``as_said`` keeps the words as they were said (a map drawn from those has almost no hand-offs)."""
     out = Path(out)
     todo = waiting(inbox)
     new = []
@@ -179,15 +216,23 @@ def listen(inbox, out: str | Path, transcribe: Transcribe | None, lang: str, m: 
             new.append(item["id"])
     done: list[Heard] = []
     for item in heard(inbox):
-        if not again and item["id"] not in new and any(out.glob("*.txt")) and _written(out, item["id"]):
+        role, where = role_of(item), out
+        if maps:
+            name, role = map_and_role(role)
+            where = out / slug(name) / "notes"
+        if not again and item["id"] not in new and _written(where, item["id"]):
             continue
+        if m is None and not as_said:
+            raise NoShaper(f"heard {len(new)} new voice note(s), but no local model answers to shape the words, so "
+                           f"no note was written. Start Ollama and run this again.")
         words = words_of(inbox, item)
-        role = role_of(item)
         sentences, by, why = shape(words, m)
-        f = write_note(out, item, role, sentences, words, by)
+        if why and not as_said:
+            raise NoShaper(f"{why}. No note was written for it; start Ollama and run this again.")
+        f = write_note(where, item, role, sentences, words, by)
         done.append(Heard(item["id"], role, words, str(f), by, why))
     return {"heard": new, "notes": [h.__dict__ for h in done], "out": str(out)}
 
 
 def _written(out: Path, iid: str) -> bool:
-    return any(iid in f.read_text(encoding="utf-8") for f in out.glob("*.txt"))
+    return out.is_dir() and any(iid in f.read_text(encoding="utf-8") for f in out.glob("*.txt"))

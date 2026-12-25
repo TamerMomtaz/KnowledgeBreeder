@@ -210,6 +210,18 @@ LABELS = {
         "i_k_check": "check", "i_k_lesson": "lesson", "i_k_idea": "idea", "i_k_principle": "book",
         "i_k_weak": "weak spot", "i_k_part": "part to reuse", "i_k_strength": "strength",
         "ideas_kept": "Kept {n} ideas from {name}.",
+        "pm_h": "Process maps",
+        "pm_note": "Voices in, a map out. Send each person's voice note with a note like \u201cSupply chain: buyer\u201d; "
+                   "without a map name it goes to the plant map. kb hears them on this laptop, shapes them with your "
+                   "local model, and draws each map in English and Arabic.",
+        "pm_none": "No map yet. Send voice notes, then press Draw.",
+        "pm_name": "Map", "pm_draw": "Draw", "pm_again": "Draw again", "pm_open": "Open",
+        "pm_row": "{n} notes", "pm_unseen": "not drawn yet",
+        "pm_bad": "Give the map a name: letters, numbers and spaces.",
+        "j_process": "kb is hearing new voice notes and drawing the {m} map. Whisper and the local model take a few "
+                     "minutes.",
+        "j_process_done": "The {m} map is drawn: {d} departments, {h} hand-offs.",
+        "j_open_map": "Open it",
         "map_h": "Your map",
         "today_h": "Today", "today_note": "What waits on you, the most pressing first. Each line opens its box.",
         "t_slipped": "Dates that slipped and are still open: {n}. First: {what}.",
@@ -446,6 +458,17 @@ LABELS = {
         "i_k_check": "فحص", "i_k_lesson": "درس", "i_k_idea": "فكرة", "i_k_principle": "كتاب",
         "i_k_weak": "نقطة ضعف", "i_k_part": "جزء يُعاد استخدامه", "i_k_strength": "نقطة قوة",
         "ideas_kept": "حُفظت {n} فكرة من {name}.",
+        "pm_h": "خرائط العمليات",
+        "pm_note": "أصوات تدخل وخريطة تخرج. أرسل رسالة كل شخص الصوتية مع ملاحظة مثل «سلسلة الإمداد: المشتريات»؛ "
+                   "وبدون اسم خريطة تذهب إلى خريطة المصنع. يسمعها kb على هذا اللابتوب، ويصيغها نموذجك المحلي، ويرسم كل "
+                   "خريطة بالإنجليزية والعربية.",
+        "pm_none": "لا خريطة بعد. أرسل الرسائل الصوتية ثم اضغط ارسم.",
+        "pm_name": "الخريطة", "pm_draw": "ارسم", "pm_again": "ارسم من جديد", "pm_open": "افتح",
+        "pm_row": "{n} ملاحظات", "pm_unseen": "لم تُرسم بعد",
+        "pm_bad": "أعط الخريطة اسمًا: حروف وأرقام ومسافات.",
+        "j_process": "يسمع kb الرسائل الصوتية الجديدة ويرسم خريطة {m}. Whisper والنموذج المحلي يحتاجان بضع دقائق.",
+        "j_process_done": "رُسمت خريطة {m}: {d} إدارات، {h} تسليمًا.",
+        "j_open_map": "افتحها",
         "map_h": "خريطتك",
         "today_h": "اليوم", "today_note": "ما ينتظرك، الأهم أولًا. كل سطر يفتح صندوقه.",
         "t_slipped": "مواعيد فاتت وما زالت مفتوحة: {n}. أولها: {what}.",
@@ -840,6 +863,37 @@ if (mbox){
   if (mbox.getAttribute("data-busy")){ mbox.querySelectorAll("button").forEach(function(b){ b.disabled = true; }); mpoll(); }
 }
 
+var pbox = document.getElementById("maps");
+if (pbox){
+  var psay = document.getElementById("pm-say"), pname = document.getElementById("pm-name");
+  var pshow = function(j){
+    psay.textContent = j.say || ""; psay.className = j.cls || "soft small";
+    if (j.link){ var a = document.createElement("a"); a.href = j.link; a.textContent = " " + j.link_text; psay.appendChild(a); }
+  };
+  var plock = function(on){ pbox.querySelectorAll("button").forEach(function(b){ b.disabled = on; }); };
+  var ppoll = function(){
+    fetch("/api/job?lang=" + L.lang).then(function(r){ return r.json(); }).then(function(j){
+      if (j.kind !== "process-draw"){ plock(false); return; }
+      pshow(j);
+      if (j.status === "running"){ setTimeout(ppoll, 4000); return; }
+      plock(false);
+    }).catch(function(){ setTimeout(ppoll, 6000); });
+  };
+  var pdraw = function(name){
+    plock(true); pshow({say: L.starting});
+    fetch("/api/process", {method: "POST", headers: {"Content-Type": "application/json", "X-KB": "1"},
+                           body: JSON.stringify({map: name, lang: L.lang})})
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.say || j.error || String(r.status)); return j; }); })
+      .then(function(j){ pshow(j); if (j.status === "running") ppoll(); else plock(false); })
+      .catch(function(e){ pshow({say: e.message, cls: "err"}); plock(false); });
+  };
+  document.getElementById("pm-go").addEventListener("click", function(){ pdraw(pname.value); });
+  pbox.querySelectorAll(".pm-draw").forEach(function(b){
+    b.addEventListener("click", function(){ pdraw(b.getAttribute("data-map")); });
+  });
+  if (pbox.getAttribute("data-running") === "1"){ plock(true); ppoll(); }
+}
+
 var bgo = document.getElementById("book-go");
 if (bgo){
   var bsay = document.getElementById("book-say"), btitles = document.getElementById("book-titles"),
@@ -1193,8 +1247,8 @@ def job_say(state: dict, lang: str) -> dict:
     out = {"status": st, "kind": kind, "say": "", "cls": ""}
     if st == "running":
         key = {"advise": "j_advise", "frame": "j_frame", "map-ask": "j_map_ask",
-               "map-marry": "j_map_marry"}.get(kind, "j_scout")
-        out["say"] = _t(lang, key, who=", ".join(state.get("models") or []))
+               "map-marry": "j_map_marry", "process-draw": "j_process"}.get(kind, "j_scout")
+        out["say"] = _t(lang, key, who=", ".join(state.get("models") or []), m=state.get("map") or "")
     elif st == "failed":
         out.update(say=_t(lang, "j_failed", e=state.get("error") or "?"), cls="err")
     elif st == "done" and kind == "advise":
@@ -1229,6 +1283,10 @@ def job_say(state: dict, lang: str) -> dict:
     elif st == "done" and kind == "map-marry":
         n = len((state.get("result") or {}).get("proposed") or [])
         out.update(say=_t(lang, "j_map_marry_done", n=n) if n else _t(lang, "j_map_marry_none"), cls="kept" if n else "")
+    elif st == "done" and kind == "process-draw":
+        r = state.get("result") or {}
+        out.update(say=_t(lang, "j_process_done", m=r.get("map", "?"), d=r.get("dept", 0), h=r.get("pipes", 0)),
+                   cls="kept", link=f"/process/{r.get('map', '')}?lang={lang}", link_text=_t(lang, "j_open_map"))
     elif st == "done" and kind == "scout":
         c = actions.scout_summary(state.get("result") or {})
         say = _t(lang, "j_scout_done", n=c["read"], c=c["chances"], u=c["unsure"]) if c["read"] else _t(lang, "j_scout_nothing")
@@ -1685,6 +1743,47 @@ def map_box(lang: str, m, who: str | None, problem: str | None, busy: str | None
             for h, xs in lists) + "</details>")
     return "".join(out) + "</section>"
 
+PM_NAME = re.compile(r"^[\w\u0600-\u06ff][\w\u0600-\u06ff -]{0,39}$")
+
+
+def process_maps(root: Path) -> list[dict]:
+    """Each map in the maps folder: its folder name, title, how many notes, and whether its page is drawn."""
+    out = []
+    if not root.is_dir():
+        return out
+    for d in sorted(x for x in root.iterdir() if x.is_dir()):
+        notes = d / "notes"
+        meta = {}
+        try:
+            meta = json.loads((d / "map.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        out.append({"slug": d.name, "title": meta.get("title") or d.name, "title_ar": meta.get("title_ar") or "",
+                    "notes": sum(1 for f in notes.iterdir() if f.suffix in (".txt", ".md")) if notes.is_dir() else 0,
+                    "drawn": (d / "map.html").exists()})
+    return out
+
+
+def maps_box(lang: str, maps: list[dict], running: bool) -> str:
+    """Process maps: every map kb drew from voices, opened in either language, drawn again from new voices."""
+    rows = []
+    for m in maps:
+        title = (m["title_ar"] if lang == "ar" and m["title_ar"] else m["title"])
+        links = (f'<a href="/process/{_e(m["slug"])}?lang=en" lang="en">{_e(_t(lang, "pm_open"))} English</a> '
+                 f'<a href="/process/{_e(m["slug"])}?lang=ar" lang="ar">{_e(_t(lang, "pm_open"))} عربي</a>'
+                 if m["drawn"] else f'<span class="soft small">{_e(_t(lang, "pm_unseen"))}</span>')
+        rows.append(f'<li><b><bdi>{_e(title)}</bdi></b> <span class="meta">{_e(_t(lang, "pm_row", n=m["notes"]))}</span>'
+                    f'<span class="row">{links}<button type="button" class="pm-draw" data-map="{_e(m["slug"])}">'
+                    f'{_e(_t(lang, "pm_again"))}</button></span></li>')
+    body = f'<ul class="pm-list">{"".join(rows)}</ul>' if rows else f'<p class="soft">{_e(_t(lang, "pm_none"))}</p>'
+    return (f'<section class="box maps" id="maps" data-running="{1 if running else 0}"><h2>{_e(_t(lang, "pm_h"))}</h2>'
+            f'<p class="soft small">{_e(_t(lang, "pm_note"))}</p>{body}'
+            f'<div class="row"><label>{_e(_t(lang, "pm_name"))} <input id="pm-name" dir="auto" maxlength="40" '
+            f'value="{_e(maps[0]["slug"] if maps else "plant")}"></label>'
+            f'<button type="button" id="pm-go">{_e(_t(lang, "pm_draw"))}</button>'
+            f'<span id="pm-say" role="status" class="soft small"></span></div></section>')
+
+
 def book_picks(lang: str, offer: list[str], first: str | None) -> str:
     """Who frames: one model, a second one to compare, and a third to bring both together. Only models you can ask."""
     if len(offer) < 2:
@@ -1943,7 +2042,7 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
           ask: str | None = None, where: str | None = None, waits: str | None = None, soon: str | None = None,
           nudges: str | None = None, grows: str | None = None, ideas_html: str | None = None,
           books_html: str | None = None, update: dict | None = None, mapped: dict | None = None,
-          map_html: str | None = None, today_t: dict | None = None) -> str:
+          map_html: str | None = None, today_t: dict | None = None, maps_html: str | None = None) -> str:
     """The first page: your inbox, every advice run, newest first, with what you have recorded, and your lessons."""
     lang = lang if lang in LABELS else "en"
     runs = query.runs(log, task="advise", limit=limit) if log else []
@@ -1984,10 +2083,10 @@ def index(log: RunLog | None, lessons: list[str], lang: str = "en", who: str | N
     # The Ask kb box comes first in the narrow column: the buttons for what used to need the terminal.
     first = today_box(lang, {**today_t, "runs": to_tick}) if today_t is not None else ""
     if box is not None:
-        main = first + (soon or "") + inbox_html(box, lang, got, mapped=mapped) + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
+        main = first + (soon or "") + inbox_html(box, lang, got, mapped=mapped) + (maps_html or "") + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
         side = (ask or "") + (nudges or "") + runs_box + lessons_box
     else:
-        main = first + (soon or "") + runs_box + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
+        main = first + (soon or "") + runs_box + (maps_html or "") + (map_html or "") + (ideas_html or "") + (books_html or "") + (waits or "") + (grows or "") + (where or "")
         side = (ask or "") + (nudges or "") + lessons_box
     blob = json.dumps({**{k: LABELS[lang][k] for k in keys}, "lang": lang, "short": SHORT_NOTE, "max_file": inb.MAX_FILE},
                       ensure_ascii=False).replace("<", "\\u003c")
@@ -2045,6 +2144,7 @@ class Kb:
         self.update_lock = threading.Lock()
         self.update_checked = 0.0                               # when kb last asked GitHub (time.monotonic)
         self.map_file = work / "thoughts.json"                  # layer 3: your map of thoughts
+        self.maps_root = work / "process" / "maps"              # layer 2: process maps drawn from voices
         self.map_run = actions.run_cli                          # tests put a stand-in here; no model is asked then
         self.map_wake = threading.Event()                       # set when something lands in the inbox
         self.map_state: dict = {"running": False}               # the reader: running now, or why it could not read
@@ -2276,6 +2376,18 @@ class Kb:
             return self.jobs.start(f"map-{what}", argv, models=who)
         except actions.Busy:
             return None
+
+    def maps_html(self, lang: str) -> str:
+        st = self.jobs.state()
+        return maps_box(lang, process_maps(self.maps_root), st.get("status") == "running" and
+                        st.get("kind") == "process-draw")
+
+    def draw_map(self, name: str) -> dict:
+        """Hear new voices, shape them and draw one map, as a background job (Whisper takes minutes)."""
+        from ..process.listen import slug
+        argv = actions.cli("process", "draw", name, "--maps", self.maps_root, "--inbox", self.inbox.root,
+                           "--models", self.models, "--json")
+        return self.jobs.start("process-draw", argv, map=slug(name))
 
     def books_html(self, lang: str) -> str:
         who, _, problem = self.framer()
@@ -2560,7 +2672,7 @@ class Handler(BaseHTTPRequestHandler):
                                  grows=self.kb.grow_html(lang), ideas_html=self.kb.ideas_html(lang),
                                  books_html=self.kb.books_html(lang), update=self.kb.update_state,
                                  mapped=self.kb.mapped(), map_html=self.kb.map_html(lang),
-                                 today_t=self.kb.today_state())
+                                 today_t=self.kb.today_state(), maps_html=self.kb.maps_html(lang))
                 finally:
                     if log:
                         log.close()
@@ -2588,6 +2700,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, city.build(tk.Map(self.kb.map_file), today=self.kb.today, lang=lang))
             if path == "/chances":
                 return self._send(200, self._chances(lang))
+            if path.startswith("/process/"):
+                return self._process_page(path)
             if path == "/where":
                 if not self.kb.where_on():
                     return self._redirect(f"/?lang={lang}#where")
@@ -2664,6 +2778,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._books(body)
             if path == "/api/map":
                 return self._map(body)
+            if path == "/api/process":
+                return self._draw(body)
             if path == "/api/handoff":
                 lang = body.get("lang") if body.get("lang") in LABELS else self.kb.lang
                 try:
@@ -2874,6 +2990,26 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(400, {"say": _t(lang, "map_no_model", e=problem or "?"), "cls": "err"})
             return self._json(200, job_say(state, lang))
         return self._json(400, {"say": "?", "cls": "err"})
+
+    def _process_page(self, path: str) -> None:
+        """One process map's page, as kb drew it: one file, English and Arabic in it."""
+        from urllib.parse import unquote
+        name = unquote(path.removeprefix("/process/")).strip("/")
+        f = self.kb.maps_root / name / "map.html"
+        if not PM_NAME.match(name) or "/" in name or not f.is_file():
+            return self._send(404, "No such map yet. Draw it from the Process maps box.", "text/plain; charset=utf-8")
+        return self._send(200, f.read_text(encoding="utf-8"))
+
+    def _draw(self, body: dict) -> None:
+        lang = body.get("lang") if body.get("lang") in LABELS else self.kb.lang
+        name = " ".join(str(body.get("map") or "").split())
+        if not PM_NAME.match(name):
+            return self._json(400, {"say": _t(lang, "pm_bad"), "cls": "err"})
+        try:
+            state = self.kb.draw_map(name)
+        except actions.Busy:
+            return self._json(409, {"say": _t(lang, "busy"), "cls": "err"})
+        return self._json(200, job_say(state, lang))
 
     def _books(self, body: dict) -> None:
         """Titles from the Your books box: onto the shelf, and the frame-outer starts on every book that waits."""
