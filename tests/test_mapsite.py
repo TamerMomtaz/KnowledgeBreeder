@@ -76,3 +76,21 @@ def test_two_notes_from_one_department_are_one_department():
     a, b = read_text("person: maintenance\nأفحص الغلاية\n"), read_text("person: Maintenance\nأفحص الخط\n")
     ps = merge([a, b])
     assert len(ps) == 1 and len(ps[0].sentences) == 2
+
+
+def test_a_department_can_be_shown_under_the_organisation_s_name(tmp_path):
+    pr = plant(tmp_path)
+    html = mapsite.page(pr, "Plant", "", None, {"Blending ": {"en": "Manufacturing 2", "ar": "التصنيع ٢"}})
+    data = json.loads(re.search(r"var D=(\{.*?\}), W=", html, re.S).group(1))
+    b = next(n for n in data["nodes"] if n["id"] == "blending")
+    assert b["en"] == "Manufacturing 2" and b["ar"] == "التصنيع ٢"
+    assert mapsite.summary(pr)["waits_on_hub"] == ["blending", "filling"]     # hand-offs untouched
+
+
+def test_a_rename_touches_department_names_only_not_the_title(tmp_path):
+    pr = plant(tmp_path)
+    html = mapsite.page(pr, "lab", "المعمل", None, {"lab": {"en": "Laboratory", "ar": "المختبر"}})
+    data = json.loads(re.search(r"var D=(\{.*?\}), W=", html, re.S).group(1))
+    assert data["title"] == {"en": "lab", "ar": "المعمل"}
+    assert next(n for n in data["nodes"] if n["id"] == "lab")["en"] == "Laboratory"
+    assert "Laboratory is the gate" in data["finds"][0]["en"][0]

@@ -330,6 +330,8 @@ def main(argv: list[str] | None = None) -> int:
         x.add_argument("--model", default=None, help="the local model that shapes and translates")
         x.add_argument("--models", default=None, help="the models file")
         x.add_argument("--as-said", action="store_true", help="no model: keep words as said, no translation")
+        x.add_argument("--rename", action="append", default=[], metavar="SAID=ENGLISH|ARABIC",
+                       help="show a department under your organisation's name (kept for next time)")
         x.add_argument("--json", action="store_true")
         if cmd == "draw":
             x.add_argument("--inbox", default=os.environ.get("KB_INBOX", "work/inbox"), help="the inbox folder")
@@ -1525,10 +1527,10 @@ def _listen(a, dump, quiet: bool = False) -> int:
     say(f"Heard {len(r['heard'])} new voice note(s). Wrote {len(r['notes'])} note(s).")
     for n in r["notes"]:
         say(f"- {n['role'] or 'role not known'}: {n['note_file']}" + (f" ({n['why']})" if n["why"] else ""))
-    if r["notes"] and maps:
+    if r["notes"] and maps and a.process_cmd == "listen":
         say("Read and correct them if you like, then draw the map's page (English and Arabic):\n"
             "  kb process map plant")
-    elif r["notes"]:
+    elif r["notes"] and a.process_cmd == "listen":
         say(f"Read and correct them, then: kb process show {r['out']} --lang ar")
     return 0
 
@@ -1545,6 +1547,8 @@ def _draw(a, dump) -> int:
         code = _listen(a, dump, quiet=a.json)
         if code:
             return code
+        if not a.json:
+            print("Now drawing the page; with a local model it also translates, which takes a few minutes.")
     folder = Path(a.maps) / ls.slug(a.name)
     notes = folder / "notes"
     if not notes.is_dir() or not any(notes.iterdir()):
@@ -1555,9 +1559,18 @@ def _draw(a, dump) -> int:
     meta = json.loads(keep.read_text(encoding="utf-8")) if keep.exists() else {}
     meta["title"] = a.title or meta.get("title") or a.name[:1].upper() + a.name[1:]
     meta["title_ar"] = a.title_ar or meta.get("title_ar") or ""
+    names = meta.get("names") or {}
+    for r in a.rename:
+        said, _, shown = r.partition("=")
+        if not said.strip() or not shown.strip():
+            print(f"error: --rename takes SAID=ENGLISH|ARABIC, not: {r}", file=sys.stderr)
+            return 2
+        en, _, ar = shown.partition("|")
+        names[said.strip()] = {"en": en.strip(), "ar": ar.strip()}
+    meta["names"] = names
     m, why = (None, "") if a.as_said else _shaper(a)
     pr = process.join(process.read_all([notes]))
-    html = mapsite.page(pr, meta["title"], meta["title_ar"], mapsite.translator(m) if m else None)
+    html = mapsite.page(pr, meta["title"], meta["title_ar"], mapsite.translator(m) if m else None, names)
     (folder / "map.html").write_text(html, encoding="utf-8")
     (folder / "graph.json").write_text(json.dumps(process.to_graph(pr, meta["title"]), indent=1, ensure_ascii=False),
                                        encoding="utf-8")
