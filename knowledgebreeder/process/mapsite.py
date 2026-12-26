@@ -219,8 +219,11 @@ def texts(s: dict) -> list[str]:
     return keep
 
 
-def page(pr: Process, title: str = "Work process", title_ar: str = "", translate: Translate | None = None) -> str:
-    """The whole page as one HTML file, English and Arabic in it."""
+def page(pr: Process, title: str = "Work process", title_ar: str = "", translate: Translate | None = None,
+         names: dict[str, dict] | None = None) -> str:
+    """The whole page as one HTML file, English and Arabic in it. ``names`` shows a department under the name the
+    organisation uses ({"production the filling department": {"en": "Filling", "ar": "التعبئة"}}): the notes, and the
+    hand-offs matched by the names people said, stay as they are."""
     s = summary(pr)
     said = texts(s) + [title]
     both = {t: {"en": t, "ar": t} for t in said}
@@ -237,6 +240,10 @@ def page(pr: Process, title: str = "Work process", title_ar: str = "", translate
                         both[t][to] = got[t]
     if title_ar:
         both[title]["ar"] = title_ar
+    for said_as, shown in (names or {}).items():
+        k = next((t for t in both if " ".join(t.lower().split()) == " ".join(said_as.lower().split())), None)
+        if k:
+            both[k] = {"en": shown.get("en") or both[k]["en"], "ar": shown.get("ar") or both[k]["ar"]}
     pos = _layout(s)
     hub = s["hub"]
 
