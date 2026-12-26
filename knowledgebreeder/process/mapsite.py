@@ -240,36 +240,42 @@ def page(pr: Process, title: str = "Work process", title_ar: str = "", translate
                         both[t][to] = got[t]
     if title_ar:
         both[title]["ar"] = title_ar
+    shown_as: dict[str, dict] = {}                      # department and outside names only, never other text
     for said_as, shown in (names or {}).items():
-        k = next((t for t in both if " ".join(t.lower().split()) == " ".join(said_as.lower().split())), None)
+        k = next((t for t in list(s["people"]) + list(s["outside"])
+                  if " ".join(t.lower().split()) == " ".join(said_as.lower().split())), None)
         if k:
-            both[k] = {"en": shown.get("en") or both[k]["en"], "ar": shown.get("ar") or both[k]["ar"]}
+            shown_as[k] = {"en": shown.get("en") or both[k]["en"], "ar": shown.get("ar") or both[k]["ar"]}
     pos = _layout(s)
     hub = s["hub"]
 
     def tr(t: str) -> dict:
         return both.get(t, {"en": t, "ar": t})
 
+    def who(t: str) -> dict:                         # a department or outside party, under the name you gave it
+        return shown_as.get(t) or tr(t)
+
     def fill(key: str, vals: dict) -> dict:
-        return {lang: WORDS[lang][key].format(**{k: tr(v)[lang] if isinstance(v, str) else v
+        return {lang: WORDS[lang][key].format(**{k: (who(v) if k in "gdw" else tr(v))[lang] if isinstance(v, str) else v
                                                 for k, v in vals.items()}) for lang in ("en", "ar")}
 
-    nodes = [{"id": k, "x": x, "y": y, "k": kind, **tr(k)} for k, (x, y, kind) in pos.items()]
+    nodes = [{"id": k, "x": x, "y": y, "k": kind, **who(k)} for k, (x, y, kind) in pos.items()]
     dept = {}
     for name, d in s["dept"].items():
         waits = []
         for w in d["waits"]:
-            for who, thing in zip(w["from"], w["things"]):
-                waits.append({"en": f"{tr(thing)['en']} from {tr(who)['en']}",
-                              "ar": f"{tr(thing)['ar']} من {tr(who)['ar']}"})
+            for by, thing in zip(w["from"], w["things"]):
+                waits.append({"en": f"{tr(thing)['en']} from {who(by)['en']}",
+                              "ar": f"{tr(thing)['ar']} من {who(by)['ar']}"})
         dept[name] = {"does": [tr(x) for x in d["does"]], "checks": [tr(x) for x in d["checks"]], "waits": waits,
-                      "gives": [{lang: f"{tr(g['to'])[lang]}: " + " \u00b7 ".join(tr(t)[lang] for t in g["things"])
+                      "gives": [{lang: f"{who(g['to'])[lang]}: " + " \u00b7 ".join(tr(t)[lang] for t in g["things"])
                                  for lang in ("en", "ar")} for g in d["gives"]],
                       "kpi": [fill(k, v) for k, v in kpis(name, d, hub, s["gate"])]}
     finds = []
 
     def find(key: str, **vals) -> None:
-        finds.append({lang: [x.format(**{k: tr(v)[lang] if isinstance(v, str) else v for k, v in vals.items()})
+        finds.append({lang: [x.format(**{k: (who(v) if k in "gdw" else tr(v))[lang] if isinstance(v, str) else v
+                                          for k, v in vals.items()})
                              for x in WORDS[lang][key]] for lang in ("en", "ar")})
     if hub and s["gate"]:
         find("f_gate", g=hub, n=len(s["waits_on_hub"]))
@@ -277,7 +283,7 @@ def page(pr: Process, title: str = "Work process", title_ar: str = "", translate
         find("f_hub", g=hub, n=s["degree"][hub])
     if s["join"]:
         j = s["join"]
-        finds.append({lang: [WORDS[lang]["f_join"][0].format(d=tr(j["dept"])[lang], n=len(j["things"])),
+        finds.append({lang: [WORDS[lang]["f_join"][0].format(d=who(j["dept"])[lang], n=len(j["things"])),
                              WORDS[lang]["f_join"][1].format(x=("، " if lang == "ar" else ", ").join(
                                  tr(t)[lang] for t in j["things"]))] for lang in ("en", "ar")})
     for key, n in (("f_else", s["no_else"]), ("f_one", s["one_side"])):
