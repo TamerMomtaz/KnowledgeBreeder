@@ -1570,7 +1570,10 @@ def _draw(a, dump) -> int:
     meta["names"] = names
     m, why = (None, "") if a.as_said else _shaper(a)
     pr = process.join(process.read_all([notes]))
-    html = mapsite.page(pr, meta["title"], meta["title_ar"], mapsite.translator(m) if m else None, names)
+    from datetime import date
+    meta["made"] = {"date": date.today().isoformat(), "model": m.name if m else "",
+                    "from": "voice notes, Whisper speech recognition on this laptop"}
+    html = mapsite.page(pr, meta["title"], meta["title_ar"], mapsite.translator(m) if m else None, names, meta["made"])
     (folder / "map.html").write_text(html, encoding="utf-8")
     (folder / "graph.json").write_text(json.dumps(process.to_graph(pr, meta["title"]), indent=1, ensure_ascii=False),
                                        encoding="utf-8")
