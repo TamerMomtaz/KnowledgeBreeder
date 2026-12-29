@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from datetime import date
 from typing import Callable
 
 from .join import Process
@@ -52,7 +53,14 @@ WORDS = {
            "k_check": "{x}: share that passes first time", "k_wait": "Time waiting for {x}",
            "k_owe": "{x} to {w} on time", "more_out": "and {n} more outside parties",
            "foot": "Source: kb process map. KPI candidates come from what people said: checks they already run, "
-                   "approvals they wait for, hand-offs they owe. None has a target yet."},
+                   "approvals they wait for, hand-offs they owe. None has a target yet.",
+           "ai_h": "Made with AI",
+           "ai": "kb drew this map on {d} from voice notes. Speech recognition (Whisper) wrote down what people "
+                 "said; a local AI model ({m}) shaped the notes and translated them. Nothing left the laptop. People "
+                 "should check their own part before anyone relies on it.",
+           "ai_plain": "kb drew this map on {d} from voice notes. Speech recognition (Whisper) wrote down what "
+                       "people said; no AI model shaped or translated the notes. People should check their own part "
+                       "before anyone relies on it."},
     "ar": {"h1": "{t}: <span>كيف يمشي العمل</span>",
            "sub": "رسمها kb من {n} ملاحظات وصف فيها الناس عملهم بأنفسهم. أدوار فقط. مسودة أولى: كل إدارة تصحح "
                   "جزءها.",
@@ -71,7 +79,14 @@ WORDS = {
            "k_check": "{x}: نسبة القبول من أول مرة", "k_wait": "زمن انتظار {x}", "k_owe": "{x} إلى {w} في موعده",
            "more_out": "و{n} جهات أخرى من الخارج",
            "foot": "المصدر: خريطة kb للعمليات. المؤشرات المقترحة مأخوذة مما قاله الناس: فحوص يقومون بها، "
-                   "وموافقات ينتظرونها، وتسليمات عليهم. لم يُحدد لها مستهدف بعد."},
+                   "وموافقات ينتظرونها، وتسليمات عليهم. لم يُحدد لها مستهدف بعد.",
+           "ai_h": "صُنعت بالذكاء الاصطناعي",
+           "ai": "رسم kb هذه الخريطة في {d} من رسائل صوتية. كتب التعرف على الكلام (Whisper) ما قاله الناس، ونظّم "
+                 "نموذج ذكاء اصطناعي محلي ({m}) الملاحظات وترجمها. لم يخرج شيء من الجهاز. على كل إدارة أن تراجع "
+                 "جزءها قبل الاعتماد عليها.",
+           "ai_plain": "رسم kb هذه الخريطة في {d} من رسائل صوتية. كتب التعرف على الكلام (Whisper) ما قاله الناس، "
+                       "ولم ينظّم أي نموذج ذكاء اصطناعي الملاحظات ولم يترجمها. على كل إدارة أن تراجع جزءها قبل "
+                       "الاعتماد عليها."},
 }
 
 
@@ -220,10 +235,12 @@ def texts(s: dict) -> list[str]:
 
 
 def page(pr: Process, title: str = "Work process", title_ar: str = "", translate: Translate | None = None,
-         names: dict[str, dict] | None = None) -> str:
+         names: dict[str, dict] | None = None, made: dict | None = None) -> str:
     """The whole page as one HTML file, English and Arabic in it. ``names`` shows a department under the name the
     organisation uses ({"production the filling department": {"en": "Filling", "ar": "التعبئة"}}): the notes, and the
-    hand-offs matched by the names people said, stay as they are."""
+    hand-offs matched by the names people said, stay as they are. ``made`` ({"date": "2026-12-29", "model": "local"})
+    is what the "Made with AI" line says: the organisation's AI policy asks that work made with AI and shown to
+    management says so; an empty model means no model shaped or translated the notes."""
     s = summary(pr)
     said = texts(s) + [title]
     both = {t: {"en": t, "ar": t} for t in said}
@@ -295,7 +312,9 @@ def page(pr: Process, title: str = "Work process", title_ar: str = "", translate
         e["t"] = {lang: _label([tr(t)[lang] for t in things]) for lang in ("en", "ar")}
     data = {"nodes": nodes, "edges": arrows, "dept": dept, "hub": hub, "gate": s["gate"],
             "counts": s["counts"], "finds": finds, "title": tr(title), "n": len(pr.people),
-            "more": max(len(s["outside"]) - MAX_OUT, 0), "words": WORDS}
+            "more": max(len(s["outside"]) - MAX_OUT, 0), "words": WORDS,
+            "made": {"date": str((made or {}).get("date") or date.today().isoformat()),
+                     "model": str((made or {}).get("model") or "")}}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     return PAGE.replace("__TITLE__", _esc(title)).replace("__DATA__", blob)
 
@@ -370,6 +389,7 @@ svg{width:100%;height:auto;display:block}
 .finds li{background:var(--panel);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
 .finds li b{display:block;color:var(--red);margin-bottom:4px}
 .foot{color:var(--mute);font-size:13px;margin-top:26px}
+.made{margin:26px 0 0;padding:10px 14px;border:2px solid var(--ink);border-inline-start:7px solid var(--gold);background:var(--panel);font-size:14px}
 </style>
 </head>
 <body>
@@ -394,6 +414,7 @@ svg{width:100%;height:auto;display:block}
   <div class="card side" id="side" aria-live="polite"></div>
  </div>
  <div class="finds"><h2 data-t="fh"></h2><ol id="finds"></ol></div>
+ <p class="made" id="made"><b data-t="ai_h"></b> <span id="made-t"></span></p>
  <p class="foot" data-t="foot"></p>
 </div>
 <script>
@@ -427,6 +448,7 @@ function lang(l){L=l;var t=W[l],hub=D.nodes.filter(function(x){return x.id===D.h
  Array.prototype.forEach.call(document.querySelectorAll("[data-t]"),function(e){e.textContent=t[e.getAttribute("data-t")].replace("{n}",D.n);});
  Array.prototype.forEach.call(document.querySelectorAll("[data-n]"),function(e){e.textContent=D.counts[e.getAttribute("data-n")];});
  document.getElementById("lg-gate").hidden=!D.gate;document.getElementById("l-gate").textContent=hub?t.l_gate.replace("{g}",hub[l]):"";
+ document.getElementById("made-t").textContent=(D.made.model?t.ai.replace("{m}",D.made.model):t.ai_plain).replace("{d}",D.made.date);
  document.getElementById("more").textContent=D.more?t.more_out.replace("{n}",D.more):"";
  ND.forEach(function(o){o.lab.textContent=fit(o.n[l],o.n.k==="out"?18:(o.n.k==="gate"?20:22));if(o.sub)o.sub.textContent=D.gate?t.gate:t.hub;var tt=o.g.querySelector("title")||el("title",{},o.g);tt.textContent=o.n[l];});
  ED.forEach(function(o){o.t.textContent=o.e.t[l]||o.e.t.en;});

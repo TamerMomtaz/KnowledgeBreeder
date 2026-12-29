@@ -94,3 +94,16 @@ def test_a_rename_touches_department_names_only_not_the_title(tmp_path):
     assert data["title"] == {"en": "lab", "ar": "المعمل"}
     assert next(n for n in data["nodes"] if n["id"] == "lab")["en"] == "Laboratory"
     assert "Laboratory is the gate" in data["finds"][0]["en"][0]
+
+
+def test_the_page_says_it_was_made_with_ai_in_both_languages(tmp_path):
+    (tmp_path / "a.txt").write_text(LAB, encoding="utf-8")
+    pr = join(read_all([tmp_path]))
+    data = json.loads(re.search(r"var D=(\{.*?\}), W=", mapsite.page(pr, "Plant", "", made={"date": "2026-12-29",
+                                                                    "model": "local"}), re.S).group(1))
+    assert data["made"] == {"date": "2026-12-29", "model": "local"}
+    for lang in ("en", "ar"):
+        assert "{d}" in mapsite.WORDS[lang]["ai"] and "{m}" in mapsite.WORDS[lang]["ai"]
+        assert "{d}" in mapsite.WORDS[lang]["ai_plain"] and mapsite.WORDS[lang]["ai_h"]
+    plain = json.loads(re.search(r"var D=(\{.*?\}), W=", mapsite.page(pr, "Plant"), re.S).group(1))
+    assert plain["made"]["model"] == "" and plain["made"]["date"]
